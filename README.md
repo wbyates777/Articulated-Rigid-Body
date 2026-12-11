@@ -243,60 +243,59 @@ The  table below shows a comparison of the execution times in milliseconds betwe
 
 <summary>Table: Performance - RBDL versus ARB </summary>
 
-
-
-|	Robot	(DoF) |	Algorithm	|	RBDL (ms) |	Std. Dev.	|	ARB (ms) |	Std. Dev.	|	Diff (%) |
+|	Robot	|	Algorithm	|	RBDL	|	Std. Dev.	|	ARB 	|	Std. Dev.	|	Diff(%) |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
-| **ur5 (6)** 	| ABA 	|	98.81	|	0.72	|	89.65	|	0.47	|	**-9.27** | 
-|  	| CRBA 	|	51.57	|	0.64	|	47.60	|	0.89	|	**-7.69** | 
-|  	| RNEA 	|	38.28	|	0.41	|	38.55	|	0.35	|	0.69 | 
+| **ur5 (6)** 	| ABA 	|	99.23	|	1.45	|	93.33	|	0.42	|	**-5.95** | 
+|  	| CRBA 	|	53.01	|	0.62	|	54.69	|	0.62	|	3.17 | 
+|  	| RNEA 	|	38.85	|	0.46	|	45.08	|	0.44	|	16.04 | 
 |  |  |  |  |  |  |  |
-| **z1 (6)** 	| ABA 	|	104.70	|	4.75	|	94.46	|	3.64	|	**-9.78** | 
-|  	| CRBA 	|	54.10	|	1.98	|	49.11	|	1.72	|	**-9.22** | 
-|  	| RNEA 	|	40.24	|	2.17	|	40.73	|	1.81	|	1.22 | 
+| **z1 (6)** 	| ABA 	|	100.09	|	0.72	|	91.96	|	0.64	|	**-8.12** | 
+|  	| CRBA 	|	52.62	|	0.53	|	52.67	|	0.36	|	0.10 | 
+|  	| RNEA 	|	38.36	|	0.29	|	43.38	|	0.43	|	13.07 | 
 |  |  |  |  |  |  |  |
-| **kuka_iiwa14 (7)** 	| ABA 	|	116.38	|	1.25	|	106.69	|	2.89	|	**-8.33** | 
-|  	| CRBA 	|	65.11	|	0.84	|	58.19	|	1.61	|	**-10.62** | 
-|  	| RNEA 	|	43.52	|	0.55	|	45.28	|	0.43	|	4.05 | 
+| **kuka_iiwa14 (7)** 	| ABA 	|	116.83	|	0.83	|	109.92	|	0.73	|	**-5.91** | 
+|  	| CRBA 	|	66.25	|	0.79	|	66.08	|	0.46	|	**-0.24** | 
+|  	| RNEA 	|	44.05	|	0.43	|	51.74	|	0.49	|	17.46 | 
 |  |  |  |  |  |  |  |
-| **BarrettHand (8)** 	| ABA 	|	112.54	|	1.87	|	97.80	|	0.66	|	**-13.10** | 
-|  	| CRBA 	|	48.07	|	0.92	|	48.90	|	0.42	|	1.72 | 
-|  	| RNEA 	|	48.66	|	0.54	|	48.17	|	0.46	|	**-1.02** | 
+| **BarrettHand (8)** 	| ABA 	|	112.88	|	0.68	|	103.98	|	0.53	|	**-7.88** | 
+|  	| CRBA 	|	48.88	|	0.34	|	57.68	|	0.60	|	18.02 | 
+|  	| RNEA 	|	49.49	|	0.41	|	56.99	|	0.45	|	15.15 | 
 |  |  |  |  |  |  |  |
-| **a1 (12)** 	| ABA 	|	184.42	|	4.27	|	161.92	|	5.39	|	**-12.20** | 
-|  	| CRBA 	|	79.17	|	2.99	|	82.10	|	3.34	|	3.69 | 
-|  	| RNEA 	|	76.95	|	2.68	|	76.72	|	2.80	|	**-0.30** | 
+| **a1 (12)** 	| ABA 	|	170.76	|	1.62	|	158.58	|	1.41	|	**-7.14** | 
+|  	| CRBA 	|	72.94	|	0.57	|	86.06	|	1.26	|	17.99 | 
+|  	| RNEA 	|	70.45	|	0.50	|	81.42	|	0.77	|	15.57 | 
 |  |  |  |  |  |  |  |
-| **aliengo (12)** 	| ABA 	|	184.50	|	4.80	|	160.47	|	4.05	|	**-13.03** | 
-|  	| CRBA 	|	78.81	|	2.62	|	82.24	|	4.51	|	4.36 | 
-|  	| RNEA 	|	77.01	|	2.72	|	76.71	|	3.10	|	**-0.39** | 
+| **aliengo (12)** 	| ABA 	|	176.97	|	1.13	|	160.91	|	1.59	|	**-9.07** | 
+|  	| CRBA 	|	76.62	|	0.47	|	88.11	|	1.71	|	14.99 | 
+|  	| RNEA 	|	74.87	|	0.90	|	82.77	|	1.11	|	10.55 | 
 |  |  |  |  |  |  |  |
-| **b1 (12)** 	| ABA 	|	183.44	|	3.91	|	161.92	|	5.29	|	**-11.73** | 
-|  	| CRBA 	|	79.77	|	3.46	|	82.28	|	3.10	|	3.14 | 
-|  	| RNEA 	|	77.65	|	3.50	|	76.58	|	3.30	|	**-1.38** | 
+| **b1 (12)** 	| ABA 	|	170.40	|	1.39	|	157.99	|	4.01	|	**-7.28** | 
+|  	| CRBA 	|	72.80	|	0.51	|	85.08	|	1.77	|	16.88 | 
+|  	| RNEA 	|	70.05	|	0.46	|	80.64	|	0.60	|	15.13 | 
 |  |  |  |  |  |  |  |
-| **go1 (12)** 	| ABA 	|	172.93	|	1.63	|	152.35	|	0.91	|	**-11.90** | 
-|  	| CRBA 	|	75.67	|	0.94	|	78.03	|	1.91	|	3.12 | 
-|  	| RNEA 	|	72.88	|	0.62	|	72.67	|	0.84	|	**-0.29** | 
+| **go1 (12)** 	| ABA 	|	170.68	|	1.05	|	158.11	|	1.16	|	**-7.37** | 
+|  	| CRBA 	|	73.46	|	0.40	|	85.83	|	1.42	|	16.83 | 
+|  	| RNEA 	|	70.61	|	0.47	|	81.10	|	0.70	|	14.84 | 
 |  |  |  |  |  |  |  |
-| **allegro_rh (16)** 	| ABA 	|	252.32	|	2.03	|	214.88	|	1.80	|	**-14.84** | 
-|  	| CRBA 	|	118.45	|	1.58	|	112.28	|	2.83	|	**-5.21** | 
-|  	| RNEA 	|	105.92	|	0.80	|	97.20	|	1.28	|	**-8.24** | 
+| **allegro_rh (16)** 	| ABA 	|	246.60	|	1.64	|	214.22	|	5.12	|	**-13.13** | 
+|  	| CRBA 	|	112.99	|	0.90	|	115.00	|	3.64	|	1.78 | 
+|  	| RNEA 	|	101.72	|	1.20	|	100.98	|	1.08	|	**-0.72** | 
 |  |  |  |  |  |  |  |
-| **h1 (19)** 	| ABA 	|	332.98	|	7.24	|	284.89	|	4.08	|	**-14.44** | 
-|  	| CRBA 	|	165.35	|	3.71	|	152.20	|	5.38	|	**-7.95** | 
-|  	| RNEA 	|	128.04	|	3.77	|	121.51	|	3.02	|	**-5.10** | 
+| **h1 (19)** 	| ABA 	|	308.18	|	1.71	|	276.87	|	2.52	|	**-10.16** | 
+|  	| CRBA 	|	152.50	|	1.09	|	158.57	|	2.47	|	3.98 | 
+|  	| RNEA 	|	115.50	|	0.82	|	127.95	|	1.46	|	10.78 | 
 |  |  |  |  |  |  |  |
-| **atlas_v4 (28)** 	| ABA 	|	502.69	|	5.37	|	409.88	|	2.21	|	**-18.46** | 
-|  	| CRBA 	|	299.99	|	2.45	|	255.61	|	5.90	|	**-14.80** | 
-|  	| RNEA 	|	200.84	|	1.78	|	170.02	|	1.49	|	**-15.35** | 
+| **atlas_v4 (28)** 	| ABA 	|	486.29	|	1.69	|	415.53	|	2.68	|	**-14.55** | 
+|  	| CRBA 	|	289.10	|	1.05	|	277.25	|	5.10	|	**-4.10** | 
+|  	| RNEA 	|	186.99	|	1.86	|	184.72	|	1.60	|	**-1.22** | 
 |  |  |  |  |  |  |  |
-| **tiago_dual-test (33)** 	| ABA 	|	520.64	|	8.49	|	467.80	|	12.67	|	**-10.15** | 
-|  	| CRBA 	|	301.34	|	1.80	|	278.67	|	6.85	|	**-7.52** | 
-|  	| RNEA 	|	208.53	|	5.57	|	205.60	|	6.02	|	**-1.41** | 
+| **tiago_dual-test (33)** 	| ABA 	|	519.64	|	5.68	|	472.69	|	5.57	|	**-9.04** | 
+|  	| CRBA 	|	305.57	|	5.49	|	301.82	|	12.38	|	**-1.23** | 
+|  	| RNEA 	|	207.66	|	3.05	|	219.77	|	3.06	|	5.83 | 
 |  |  |  |  |  |  |  |
 |  |  |  |  |  |  |  |
-|	**Overall** |	All	|	441.86	| |	399.97	| |	**-9.48**	|
+|	**Overall** |	All	|	426.99	|	416.62	|	**-2.43**	|
+
 
 
 #### Notes
@@ -306,10 +305,9 @@ The  table below shows a comparison of the execution times in milliseconds betwe
 * **Overall** score is mean of per-robot totals.
 </details>
 
-The results show that ARB consistently outperforms RBDL for ABA across all tested degrees of freedom (DoF). This improvement in performance is attributable to the articulated inertia class BABInertia (which currently RBDL lacks). However 
-for CRBA and RNEA the results are mixed;  for CRBA and RNEA, ARB  can be slower (see for example ur5 and kuka_iiwa14 or a1 and BarrettHand).
-
-Despite ARB's lightweight footprint, when intrinsics (SIMD) is enabled, it achieves *near-parity* (within single-digit percentage variations) or better against a heavily vectorized (Eigen3) and highly optimised industry standard - RBDL. 
+The results show that ARB consistently outperforms RBDL for ABA across all tested degrees of freedom (DoF). This improvement in performance is attributable to the articulated inertia class BABInertia (which RBDL currently lacks). However 
+for CRBA and RNEA, ARB  is generally slower. 
+Despite ARB's lightweight footprint, when intrinsics (SIMD) is enabled, it achieves results approaching those  of a heavily vectorized (Eigen3) and highly optimised industry standard - RBDL. 
 Having established these benchmark timings future development cycles will focus on closing the remaining  performance gap.
 
 
