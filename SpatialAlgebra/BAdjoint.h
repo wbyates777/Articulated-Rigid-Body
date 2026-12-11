@@ -36,18 +36,18 @@
  
  The remaining  are constructed from this basic definition.
  
- The matrices are: 
+ The matrices are:
 
-         toMotion : A -> B         where    X =     |     E        0 | 
-                                                    |  -rx * E     E |
+         toMotion : A -> B         where    X =     |     E        0 |
+                                                    |  -E * rx     E |
       
          toMotionInverse : B -> A  where  X^{-1} =  |    E^T       0  |
-                                                    |  E^T * rx   E^T |
+                                                    |  rx * E^T    E^T |
       
-         toForce : A -> B          where  X^{-T} =  |    E     -rx * E |
+         toForce : A -> B          where  X^{-T} =  |    E      -E * rx |
                                                     |    0        E    |
       
-         toForceInverse : B -> A   where  X^T =     |   E^T    E^T * rx |
+         toForceInverse : B -> A   where  X^T =     |   E^T    rx * E^T  |
                                                     |    0       E^T    |
 
  where rx = arb::cross(r)
@@ -68,37 +68,37 @@ namespace arb
 {
 
     /// Converts the transform $X$ to a 6x6 motion transformation matrix mapping twists from the parent to the child frame.
-    inline BMatrix6 
-    toMotion( const BTransform &X )  
+    inline BMatrix6
+    toMotion( const BTransform &X )
     {
-        return BMatrix6( X.E(), B_ZERO_3x3,  arb::cross(-X.r()) * X.E(), X.E() );
+        return BMatrix6( X.E(), B_ZERO_3x3,  -X.E() * arb::cross(X.r()), X.E() );
     }
 
     /// Applies the motion transformation to map a twist from the parent to the child frame.
-    inline BVector6 
-    applyMotion( const BTransform &X, const BVector6 &v )  
+    inline BVector6
+    applyMotion( const BTransform &X, const BVector6 &v )
     {
-        const BMatrix3 ET = arb::transpose(X.E());
-        const BVector3 lin = ET * (v.lin() - arb::cross(X.r(), v.ang()));
-        const BVector3 ang = ET * v.ang();
-        return BVector6(ang, lin);
+        const BVector3 ang = v.ang();
+        const BVector3 lin = v.lin() - arb::cross(X.r(), ang);
+        return BVector6( X.E() * ang, X.E() * lin );
     }
 
     /// Convert the transform $X$ to an 6x6 inverse motion transformation matrix $X^{-1}$, mapping twists from the child to the parent frame.
-    inline BMatrix6 
-    toMotionInverse( const BTransform &X )  
+    inline BMatrix6
+    toMotionInverse( const BTransform &X )
     {
         const BMatrix3 ET = arb::transpose(X.E());
-        return BMatrix6( ET, B_ZERO_3x3,  ET * arb::cross(X.r()), ET );
+        return BMatrix6( ET, B_ZERO_3x3,  arb::cross(X.r()) * ET, ET );
     }
 
     /// Applies the inverse motion transformation to map a twist from the child to parent frame.
-    inline BVector6 
-    applyMotionInverse( const BTransform &X, const BVector6 &v ) 
+    inline BVector6
+    applyMotionInverse( const BTransform &X, const BVector6 &v )
     {
-        const BVector3 lin  = arb::cross(-X.r()) *  X.E() * v.ang() + X.E() * v.lin();
-        const BVector3 ang = X.E() * v.ang();
-        return BVector6(ang, lin);
+        const BMatrix3 ET = arb::transpose(X.E());
+        const BVector3 ang = ET * v.ang();
+        const BVector3 lin = ET * v.lin() + arb::cross(X.r(), ang);
+        return BVector6( ang, lin );
     }
 
     //
@@ -106,42 +106,42 @@ namespace arb
     //
     
     /// Convert the transform $X$ to a 6x6 force transformation matrix $X^{-T}$, mapping wrenches from the parent to the child frame.
-    inline BMatrix6 
-    toForce( const BTransform &X )  
+    inline BMatrix6
+    toForce( const BTransform &X )
     {
-        const BMatrix3 Erx = arb::cross(-X.r()) * X.E();
-        return BMatrix6( X.E(), Erx, B_ZERO_3x3, X.E() );
+        return BMatrix6( X.E(), -X.E() * arb::cross(X.r()), B_ZERO_3x3, X.E() );
     }
 
     /// Applies the force transformation to map a twist from the parent to the child frame.
     inline BVector6
-    applyForce(const BTransform &X, const BVector6 &v)   
+    applyForce(const BTransform &X, const BVector6 &v)
     {
-        const BMatrix3 ET = arb::transpose(X.E());
-        const BVector3 lin = ET * v.lin();
-        const BVector3 ang = ET * (v.ang() - arb::cross(X.r(), v.lin()));
-        return BVector6(ang,  lin);
+        const BVector3 lin = v.lin();
+        const BVector3 ang = v.ang() - arb::cross(X.r(), lin);
+        return BVector6( X.E() * ang,  X.E() * lin );
     }
 
     /// Convert the transform $X$ to an 6x6 inverse force transformation matrix $X^{T}$, mapping wrenches from the child to the parent frame.
-    inline BMatrix6 
-    toForceInverse( const BTransform &X )  
+    inline BMatrix6
+    toForceInverse( const BTransform &X )
     {
         const BMatrix3 ET = arb::transpose(X.E());
-        return BMatrix6( ET, ET * arb::cross(X.r()), B_ZERO_3x3, ET );
+        return BMatrix6( ET, arb::cross(X.r()) * ET, B_ZERO_3x3, ET );
     }
 
     /// Applies the inverse force transformation to map a wrench from the child to the parent frame.
-    inline BVector6 
-    applyForceInverse( const BTransform &X, const BVector6 &v ) 
+    inline BVector6
+    applyForceInverse( const BTransform &X, const BVector6 &v )
     {
-        const BVector3 lin  = X.E() * v.lin();
-        const BVector3 ang = (X.E() * v.ang()) + (arb::cross(-X.r()) * X.E() * v.lin());
-        return BVector6(ang, lin);
+        const BMatrix3 ET = arb::transpose(X.E());
+        const BVector3 lin = ET * v.lin();
+        const BVector3 ang = ET * v.ang() + arb::cross(X.r(), lin);
+        return BVector6( ang, lin );
     }
 
 }
 
 
 #endif
+
 

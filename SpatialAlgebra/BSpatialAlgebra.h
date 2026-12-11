@@ -29,21 +29,22 @@
  Underlying 3D matrix library: glm
 
  Conventions:
- - Matrices are stored/accessed in glm column-major form.
+ - 3D glm matrices are stored/accessed in column-major form.
+ - 6D matrices (BMatrix6, Bmatrix63.36) are stored/accessed in row-major form.
  - Vectors are treated as column vectors.
  - Matrix-vector multiplication A * x represents standard linear action on a column vector.
  - Printed mathematical formulas in comments follow standard textbook block-matrix notation.
- - Therefore, explicit arb::transpose() calls may be required in code to match textbook formulas.
+
 
  IMPORTANT
  ------------------------
- Do not validate matrix expressions by visual inspection alone.
+ Do not validate matrix expressions solely by visual inspection.
  Always validate using:
  - explicit block-matrix equivalence,
  - round-trip tests,
  - numerical regression tests.
  
- Depends on glm, tinyxml2, aurodiff and libccd libraries.
+ Depends on glm, tinyxml2, autodiff and libccd libraries.
  
  @see https://royfeatherstone.org
  @see https://github.com/g-truc/glm

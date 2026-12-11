@@ -16,6 +16,8 @@
  
  Key type for simulating 3-DoF joints
  
+ @note Row-major.
+ 
 */
 
 
@@ -43,12 +45,12 @@ public:
     constexpr BMatrix63( const std::array<std::array<BScalar, 3>, 6> &d): m_data(d) {}
     constexpr explicit BMatrix63( const std::vector<std::vector<BScalar>> &d ): m_data
                                                                                 {   
-                                                                                    d[0][0],  d[0][1],  d[0][2], 
-                                                                                    d[1][0],  d[1][1],  d[1][2], 
-                                                                                    d[2][0],  d[2][1],  d[2][2], 
-                                                                                    d[3][0],  d[3][1],  d[3][2], 
-                                                                                    d[4][0],  d[4][1],  d[4][2], 
-                                                                                    d[5][0],  d[5][1],  d[5][2] 
+                                                                                    d[0][0],  d[1][0],  d[2][0],
+                                                                                    d[0][1],  d[1][1],  d[2][1],
+                                                                                    d[0][2],  d[1][2],  d[2][2],
+                                                                                    d[0][3],  d[1][3],  d[2][3],
+                                                                                    d[0][4],  d[1][4],  d[2][4],
+                                                                                    d[0][5],  d[1][5],  d[2][5]
                                                                                 } {}
     
     constexpr explicit BMatrix63( const std::vector<BScalar> &d ) : m_data 
@@ -73,28 +75,28 @@ public:
     
     constexpr BMatrix63( const BMatrix3 &t, const BMatrix3 &b ): m_data
                                                                  {
-                                                                     t[0][0], t[0][1], t[0][2],
-                                                                     t[1][0], t[1][1], t[1][2],
-                                                                     t[2][0], t[2][1], t[2][2],
-                                                                    
-                                                                     b[0][0], b[0][1], b[0][2],
-                                                                     b[1][0], b[1][1], b[1][2],
-                                                                     b[2][0], b[2][1], b[2][2]
+                                                                     t[0][0], t[1][0], t[2][0],
+                                                                     t[0][1], t[1][1], t[2][1],
+                                                                     t[0][2], t[1][2], t[2][2],
+
+                                                                     b[0][0], b[1][0], b[2][0],
+                                                                     b[0][1], b[1][1], b[2][1],
+                                                                     b[0][2], b[1][2], b[2][2]
                                                                  } {}
     
-    constexpr BMatrix63( BScalar m00, BScalar m01, BScalar m02, 
-                         BScalar m10, BScalar m11, BScalar m12, 
-                         BScalar m20, BScalar m21, BScalar m22, 
-                         BScalar m30, BScalar m31, BScalar m32, 
-                         BScalar m40, BScalar m41, BScalar m42, 
-                         BScalar m50, BScalar m51, BScalar m52 )  : m_data  
-                                                                    {   
-                                                                        m00,  m01,  m02, 
-                                                                        m10,  m11,  m12, 
-                                                                        m20,  m21,  m22, 
-                                                                        m30,  m31,  m32, 
-                                                                        m40,  m41,  m42, 
-                                                                        m50,  m51,  m52 
+    constexpr BMatrix63( BScalar m00, BScalar m10, BScalar m20,
+                         BScalar m01, BScalar m11, BScalar m21,
+                         BScalar m02, BScalar m12, BScalar m22,
+                         BScalar m03, BScalar m13, BScalar m23,
+                         BScalar m04, BScalar m14, BScalar m24,
+                         BScalar m05, BScalar m15, BScalar m25  )  : m_data
+                                                                    {
+                                                                        m00,  m10,  m20,
+                                                                        m01,  m11,  m21,
+                                                                        m02,  m12,  m22,
+                                                                        m03,  m13,  m23,
+                                                                        m04,  m14,  m24,
+                                                                        m05,  m15,  m25
                                                                     } {}
     
     ~BMatrix63( void )=default;
@@ -119,12 +121,12 @@ public:
         assert(d.size() == 6 && d[0].size() == 3);
         m_data = 
         {   
-            d[0][0],  d[0][1],  d[0][2], 
-            d[1][0],  d[1][1],  d[1][2], 
-            d[2][0],  d[2][1],  d[2][2], 
-            d[3][0],  d[3][1],  d[3][2], 
-            d[4][0],  d[4][1],  d[4][2], 
-            d[5][0],  d[5][1],  d[5][2] 
+            d[0][0],  d[1][0],  d[2][0],
+            d[0][1],  d[1][1],  d[2][1],
+            d[0][2],  d[1][2],  d[2][2],
+            d[0][3],  d[1][3],  d[2][3],
+            d[0][4],  d[1][4],  d[2][4],
+            d[0][5],  d[1][5],  d[2][5]
         };
     }
     
@@ -144,36 +146,36 @@ public:
     }
     
     void 
-    set( BScalar m00, BScalar m01, BScalar m02, 
-         BScalar m10, BScalar m11, BScalar m12, 
-         BScalar m20, BScalar m21, BScalar m22, 
-         BScalar m30, BScalar m31, BScalar m32, 
-         BScalar m40, BScalar m41, BScalar m42, 
-         BScalar m50, BScalar m51, BScalar m52 )
+    set( BScalar m00, BScalar m10, BScalar m20,
+         BScalar m01, BScalar m11, BScalar m21,
+         BScalar m02, BScalar m12, BScalar m22,
+         BScalar m03, BScalar m13, BScalar m23,
+         BScalar m04, BScalar m14, BScalar m24,
+         BScalar m05, BScalar m15, BScalar m25 )
     {
         m_data = 
         {   
-            m00,  m01,  m02, 
-            m10,  m11,  m12, 
-            m20,  m21,  m22, 
-            m30,  m31,  m32, 
-            m40,  m41,  m42, 
-            m50,  m51,  m52 
+            m00,  m10,  m20,
+            m01,  m11,  m21,
+            m02,  m12,  m22,
+            m03,  m13,  m23,
+            m04,  m14,  m24,
+            m05,  m15,  m25
         };
     }
     
     void 
-    set( const BMatrix3 &top, const BMatrix3 &bot ) 
+    set( const BMatrix3 &t, const BMatrix3 &b )
     {
         m_data = 
         {
-            top[0][0], top[0][1], top[0][2],
-            top[1][0], top[1][1], top[1][2],
-            top[2][0], top[2][1], top[2][2],
-            
-            bot[0][0], bot[0][1], bot[0][2],
-            bot[1][0], bot[1][1], bot[1][2],
-            bot[2][0], bot[2][1], bot[2][2]
+            t[0][0], t[1][0], t[2][0],
+            t[0][1], t[1][1], t[2][1],
+            t[0][2], t[1][2], t[2][2],
+
+            b[0][0], b[1][0], b[2][0],
+            b[0][1], b[1][1], b[2][1],
+            b[0][2], b[1][2], b[2][2]
         };
     }
     
@@ -197,39 +199,39 @@ public:
     
     
     constexpr BMatrix3
-    top( void ) const 
+    top( void ) const
     {
         BMatrix3 retVal;
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )
-                retVal[i][j] = m_data[i][j];
-        return retVal; 
-    }
-    
-    void
-    top( const BMatrix3 &m )  
-    {
-        for ( int i = 0; i < 3; ++i )
-            for ( int j = 0; j < 3; ++j )
-                m_data[i][j] = m[i][j];
-    }
-    
-    constexpr BMatrix3
-    bot( void ) const 
-    {
-        BMatrix3 retVal; 
-        for ( int i = 3; i < 6; ++i )
-            for ( int j = 0; j < 3; ++j )
-                retVal[i-3][j] = m_data[i][j];
-        return retVal; 
+                retVal[j][i] = m_data[i][j];
+        return retVal;
     }
 
     void
-    bot( const BMatrix3 &m )  
+    top( const BMatrix3 &m )
     {
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )
-                m_data[i+3][j] = m[i][j];
+                m_data[i][j] = m[j][i];
+    }
+
+    constexpr BMatrix3
+    bot( void ) const
+    {
+        BMatrix3 retVal;
+        for ( int i = 3; i < 6; ++i )
+            for ( int j = 0; j < 3; ++j )
+                retVal[j][i-3] = m_data[i][j];
+        return retVal;
+    }
+
+    void
+    bot( const BMatrix3 &m )
+    {
+        for ( int i = 0; i < 3; ++i )
+            for ( int j = 0; j < 3; ++j )
+                m_data[i+3][j] = m[j][i];
     }
     
     
@@ -322,26 +324,26 @@ public:
     BVector6 
     operator*( const BVector3 &v ) const 
     {
-       // BVector6 retVal(B_ZERO_6);
-       // for ( int i = 0; i < 6; ++i )
-       //     for ( int j = 0; j < 3; ++j )
-       //         retVal[i] += m_data[i][j] * v[j];  
-       // return retVal; 
+        BVector6 retVal(B_ZERO_6);
+        for ( int i = 0; i < 6; ++i )
+            for ( int j = 0; j < 3; ++j )
+                retVal[i] += m_data[i][j] * v[j];
+        return retVal;
         
-        return  BVector6(arb::transpose(top()) * v, arb::transpose(bot()) * v);
+        // return  BVector6(top() * v, bot() * v);
     }
 
     BMatrix63 
     operator*( const BMatrix3 &m ) const
     {
-      //  BMatrix63 retVal(B_ZERO_6x3);
-      //  for ( int i = 0; i < 6; ++i )
-      //      for ( int k = 0; k < 3; ++k )
-      //          for ( int j = 0; j < 3; ++j ) 
-      //              retVal[i][j] += m_data[i][k] * m[k][j];
-      //  return retVal;
+        // BMatrix63 retVal(B_ZERO_6x3);
+        // for ( int i = 0; i < 6; ++i )
+        //   for ( int k = 0; k < 3; ++k )
+        //      for ( int j = 0; j < 3; ++j )
+        //         retVal[i][j] += m_data[i][k] * m[j][k]; //NB transpose of m (col-major)
+        // return retVal;
         
-        return BMatrix63(m * top(), m * bot());
+        return BMatrix63(top() * m, bot() * m);
     }
     
     
@@ -357,9 +359,10 @@ private:
 
 };
 
-/// scalar multiplication
+/// Scalar multiplication.
 inline BMatrix63 
 operator*( BScalar s, const BMatrix63 &v ) { return v * s; }
+
 
 
 inline std::ostream&
@@ -368,25 +371,23 @@ operator<<( std::ostream &ostr, const BMatrix63 &m )
     ostr << m[0][0] << ' ' << m[0][1] << ' ' << m[0][2] << '\n'
          << m[1][0] << ' ' << m[1][1] << ' ' << m[1][2] << '\n'
          << m[2][0] << ' ' << m[2][1] << ' ' << m[2][2] << '\n'
-         << m[3][0] << ' ' << m[3][1] << ' ' << m[3][2] << '\n' 
-         << m[4][0] << ' ' << m[4][1] << ' ' << m[4][2] << '\n' 
+         << m[3][0] << ' ' << m[3][1] << ' ' << m[3][2] << '\n'
+         << m[4][0] << ' ' << m[4][1] << ' ' << m[4][2] << '\n'
          << m[5][0] << ' ' << m[5][1] << ' ' << m[5][2] << '\n';
     return ostr;
 }
 
-inline std::istream& 
+inline std::istream&
 operator>>( std::istream &istr, BMatrix63 &m )
 {
-    istr >> m[0][0] >> m[0][1] >> m[0][2] 
-         >> m[1][0] >> m[1][1] >> m[1][2] 
-         >> m[2][0] >> m[2][1] >> m[2][2] 
-         >> m[3][0] >> m[3][1] >> m[3][2] 
-         >> m[4][0] >> m[4][1] >> m[4][2] 
+    istr >> m[0][0] >> m[0][1] >> m[0][2]
+         >> m[1][0] >> m[1][1] >> m[1][2]
+         >> m[2][0] >> m[2][1] >> m[2][2]
+         >> m[3][0] >> m[3][1] >> m[3][2]
+         >> m[4][0] >> m[4][1] >> m[4][2]
          >> m[5][0] >> m[5][1] >> m[5][2];
     return istr;
 }
-
-
 
 //
 //
@@ -414,9 +415,9 @@ public:
     constexpr explicit BMatrix36( const std::vector<std::vector<BScalar>> &d ) 
                                     : m_data  
                                     {
-                                        d[0][0], d[0][1], d[0][2], d[0][3], d[0][4], d[0][5],
-                                        d[1][0], d[1][1], d[1][2], d[1][3], d[1][4], d[1][5],
-                                        d[2][0], d[2][1], d[2][2], d[2][3], d[2][4], d[2][5] 
+                                        d[0][0], d[1][0], d[2][0], d[3][0], d[4][0], d[5][0],
+                                        d[0][1], d[1][1], d[2][1], d[3][1], d[4][1], d[5][1],
+                                        d[0][2], d[1][2], d[2][2], d[3][2], d[4][2], d[5][2]
                                     } {}
     
     constexpr explicit BMatrix36( BScalar s ) : m_data 
@@ -429,19 +430,19 @@ public:
     constexpr BMatrix36( const BMatrix3 &l, const BMatrix3 &r ) 
                                     : m_data
                                     {
-                                        l[0][0], l[0][1], l[0][2],  r[0][0], r[0][1], r[0][2],
-                                        l[1][0], l[1][1], l[1][2],  r[1][0], r[1][1], r[1][2],
-                                        l[2][0], l[2][1], l[2][2],  r[2][0], r[2][1], r[2][2]
+                                        l[0][0], l[1][0], l[2][0],  r[0][0], r[1][0], r[2][0],
+                                        l[0][1], l[1][1], l[2][1],  r[0][1], r[1][1], r[2][1],
+                                        l[0][2], l[1][2], l[2][2],  r[0][2], r[1][2], r[2][2]
                                     } {}
 
-    constexpr BMatrix36( BScalar m00, BScalar m01, BScalar m02, BScalar m03, BScalar m04, BScalar m05,
-                         BScalar m10, BScalar m11, BScalar m12, BScalar m13, BScalar m14, BScalar m15,
-                         BScalar m20, BScalar m21, BScalar m22, BScalar m23, BScalar m24, BScalar m25 ) 
+    constexpr BMatrix36( BScalar m00, BScalar m10, BScalar m20, BScalar m30, BScalar m40, BScalar m50,
+                         BScalar m01, BScalar m11, BScalar m21, BScalar m31, BScalar m41, BScalar m51,
+                         BScalar m02, BScalar m12, BScalar m22, BScalar m32, BScalar m42, BScalar m52 )
                          : m_data
                          {
-                             m00, m01, m02, m03, m04, m05,
-                             m10, m11, m12, m13, m14, m15,
-                             m20, m21, m22, m23, m24, m25, 
+                             m00, m10, m20, m30, m40, m50,
+                             m01, m11, m21, m31, m41, m51,
+                             m02, m12, m22, m32, m42, m52,
                          } {}
     
     ~BMatrix36( void )=default;
@@ -463,33 +464,33 @@ public:
         assert(d.size() == 3 && d[0].size() == 6);  
         m_data = 
         {
-            d[0][0], d[0][1], d[0][2], d[0][3], d[0][4], d[0][5],
-            d[1][0], d[1][1], d[1][2], d[1][3], d[1][4], d[1][5],
-            d[2][0], d[2][1], d[2][2], d[2][3], d[2][4], d[2][5] 
+            d[0][0], d[1][0], d[2][0], d[3][0], d[4][0], d[5][0],
+            d[0][1], d[1][1], d[2][1], d[3][1], d[4][1], d[5][1],
+            d[0][2], d[1][2], d[2][2], d[3][2], d[4][2], d[5][2]
         };
     }
     
     void 
-    set( BScalar m00, BScalar m01, BScalar m02, BScalar m03, BScalar m04, BScalar m05,
-         BScalar m10, BScalar m11, BScalar m12, BScalar m13, BScalar m14, BScalar m15,
-         BScalar m20, BScalar m21, BScalar m22, BScalar m23, BScalar m24, BScalar m25 )
+    set( BScalar m00, BScalar m10, BScalar m20, BScalar m30, BScalar m40, BScalar m50,
+         BScalar m01, BScalar m11, BScalar m21, BScalar m31, BScalar m41, BScalar m51,
+         BScalar m02, BScalar m12, BScalar m22, BScalar m32, BScalar m42, BScalar m52 )
     {
         m_data = 
         {
-            m00, m01, m02, m03, m04, m05,
-            m10, m11, m12, m13, m14, m15,
-            m20, m21, m22, m23, m24, m25, 
+            m00, m10, m20, m30, m40, m50,
+            m01, m11, m21, m31, m41, m51,
+            m02, m12, m22, m32, m42, m52,
         };
     }
     
     void 
-    set( const BMatrix3 &left, const BMatrix3 &right ) 
+    set( const BMatrix3 &l, const BMatrix3 &r )
     {
         m_data = 
         {
-            left[0][0], left[0][1], left[0][2],  right[0][0], right[0][1], right[0][2],
-            left[1][0], left[1][1], left[1][2],  right[1][0], right[1][1], right[1][2],
-            left[2][0], left[2][1], left[2][2],  right[2][0], right[2][1], right[2][2]
+            l[0][0], l[1][0], l[2][0],  r[0][0], r[1][0], r[2][0],
+            l[0][1], l[1][1], l[2][1],  r[0][1], r[1][1], r[2][1],
+            l[0][2], l[1][2], l[2][2],  r[0][2], r[1][2], r[2][2]
         };
     }
     
@@ -511,41 +512,40 @@ public:
     const std::array<std::array<BScalar, 6>, 3>&
     data( void ) const { return m_data; }
     
-    
     constexpr BMatrix3
-    left( void ) const 
+    left( void ) const
     {
         BMatrix3 retVal;
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )
-                retVal[i][j] = m_data[i][j];
-        return retVal; 
+                retVal[j][i] = m_data[i][j];
+        return retVal;
     }
-    
+
     void
-    left( const BMatrix3 &m )  
+    left( const BMatrix3 &m )
     {
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )
-                m_data[i][j] = m[i][j];
+                m_data[i][j] = m[j][i];
     }
-    
+
     constexpr BMatrix3
-    right( void ) const 
+    right( void ) const
     {
-        BMatrix3 retVal; 
+        BMatrix3 retVal;
         for ( int i = 0; i < 3; ++i )
             for ( int j = 3; j < 6; ++j )
-                retVal[i][j-3] = m_data[i][j];
-        return retVal; 
+                retVal[j-3][i] = m_data[i][j];
+        return retVal;
     }
-    
+
     void
-    right( const BMatrix3 &m )  
+    right( const BMatrix3 &m )
     {
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )
-                m_data[i][j+3] = m[i][j];
+                m_data[i][j+3] = m[j][i];
     }
     
 
@@ -638,26 +638,26 @@ public:
     BVector3
     operator*( const BVector6 &v ) const 
     {
-       // BVector3 retVal(B_ZERO_3);
-       // for ( int i = 0; i < 3; ++i )
-       //     for ( int j = 0; j < 6; ++j )
-       //         retVal[i] += m_data[i][j] * v[j];
-       // return retVal; 
+        //BVector3 retVal(B_ZERO_3);
+        //for ( int i = 0; i < 3; ++i )
+        //    for ( int j = 0; j < 6; ++j )
+        //        retVal[i] += m_data[i][j] * v[j];
+        //return retVal;
        
-        return (arb::transpose(left()) * v.ang()) + (arb::transpose(right()) * v.lin());
+        return (left() * v.ang()) + (right() * v.lin());
     }
 
     BMatrix3 
     operator*( const BMatrix63 &m ) const  
     { 
-        // BMatrix3 retVal(B_ZERO_3x3);
-        // for ( int i = 0; i < 3; ++i )
-        //    for ( int k = 0; k < 6; ++k )
-        //       for ( int j = 0; j < 3; ++j )
-        //           retVal[i][j] += m_data[i][k] * m[k][j];
-        // return retVal;
+         //BMatrix3 retVal(B_ZERO_3x3);
+         //for ( int i = 0; i < 3; ++i )
+         //   for ( int k = 0; k < 6; ++k )
+         //      for ( int j = 0; j < 3; ++j )
+         //          retVal[i][j] += m_data[i][k] * m[k][j];
+         //return retVal;
         
-        return (m.top() * left()) + (m.bot() * right());
+        return arb::transpose(left() * m.top() + right() * m.bot());
     }
 
     
@@ -672,47 +672,44 @@ private:
     std::array<std::array<BScalar, 6>, 3> m_data;
 };
 
-/// scalar multiplication
-inline BMatrix36 
+/// Scalar multiplication.
+inline BMatrix36
 operator*( BScalar s, const BMatrix36 &m ) { return m * s; }
 
 
-
-inline BMatrix6 
-operator*( const BMatrix63 &m1, const BMatrix36 &m2 )  
+inline BMatrix6
+operator*( const BMatrix63 &m1, const BMatrix36 &m2 )
 {
-    // BMatrix6 retVal(B_ZERO_6x6);
-    // for ( int i = 0; i < 6; ++i )
-    //    for ( int k = 0; k < 3; ++k )
-    //        for ( int j = 0; j < 6; ++j )
-    //            retVal[i][j] += m_data[i][k] * m[k][j];
-    // return retVal;
+    //BMatrix6 retVal(B_ZERO_6x6);
+    //for ( int i = 0; i < 6; ++i )
+    //   for ( int k = 0; k < 3; ++k )
+    //       for ( int j = 0; j < 6; ++j )
+    //           retVal[i][j] += m1[i][k] * m2[k][j];
+    //return retVal;
     
     const BMatrix3 t1 = m1.top();
     const BMatrix3 b1 = m1.bot();
     const BMatrix3 l2 = m2.left();
     const BMatrix3 r2 = m2.right();
-    return BMatrix6( l2 * t1, r2 * t1, l2 * b1, r2 * b1);
-    
+    return BMatrix6( t1 * l2, t1 * r2, b1 * l2, b1 * r2);
 }
 
-inline BMatrix63 
-operator*( const BMatrix6 &m1, const BMatrix63 &m2 ) 
-{    
-    // BMatrix63 retVal(B_ZERO_6x3);
-    // for ( int i = 0; i < 6; ++i ) 
-    //    for ( int k = 0; k < 6; ++k ) 
+inline BMatrix63
+operator*( const BMatrix6 &m1, const BMatrix63 &m2 )
+{
+    //BMatrix63 retVal(B_ZERO_6x3);
+    //for ( int i = 0; i < 6; ++i )
+    //   for ( int k = 0; k < 6; ++k )
     //        for ( int j = 0; j < 3; ++j )
-    //            retVal[i][j] += m1[i][k] * m2[k][j];
+    //        retVal[i][j] += m1[i][k] * m2[k][j];
     // return retVal;
-    
     
     const BMatrix3 t2 = m2.top();
     const BMatrix3 b2 = m2.bot();
-    return BMatrix63( (t2 * m1.topLeft()) + (b2 * m1.topRight()),
-                      (t2 * m1.botLeft()) + (b2 * m1.botRight()) );
-     
+    return BMatrix63( (m1.topLeft() * t2) + (m1.topRight() * b2),
+                      (m1.botLeft() * t2) + (m1.botRight() * b2) );
 }
+
 
 inline std::ostream&
 operator<<( std::ostream &ostr, const BMatrix36 &m )
@@ -723,7 +720,7 @@ operator<<( std::ostream &ostr, const BMatrix36 &m )
     return ostr;
 }
 
-inline std::istream& 
+inline std::istream&
 operator>>( std::istream &istr, BMatrix36 &m )
 {
     istr >> m[0][0] >> m[0][1] >> m[0][2] >> m[0][3] >> m[0][4] >> m[0][5]
@@ -731,7 +728,6 @@ operator>>( std::istream &istr, BMatrix36 &m )
          >> m[2][0] >> m[2][1] >> m[2][2] >> m[2][3] >> m[2][4] >> m[2][5];
     return istr;
 }
-
 //
 // Articulated Rigid Body
 //

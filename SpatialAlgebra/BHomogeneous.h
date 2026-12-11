@@ -25,10 +25,9 @@
  @endcode
  
  with
- 
         toHomogeneous(X)        = | E    r  |
                                   | 0    1  |
-
+ 
         toHomogeneousInverse(X) = | E^T  -E^T r |
                                   |  0     1    |
  
@@ -51,8 +50,8 @@ namespace arb
     inline BMatrix4 
     toHomogeneous( const BTransform &X ) 
     {
-        BMatrix4 res(X.E());
-        res[3] = BVector4(X.r(), 1.0);
+        BMatrix4 res(arb::transpose(X.E()));
+        res[3] = BVector4( X.r(), B_ONE );
         return res;
     }
     
@@ -61,9 +60,8 @@ namespace arb
     inline BMatrix4 
     toHomogeneousInverse( const BTransform &X ) 
     {
-        const BMatrix3 ET = arb::transpose(X.E());
-        BMatrix4 res(ET);
-        res[3] = BVector4(-(ET * X.r()), 1.0);
+        BMatrix4 res(X.E());
+        res[3] = BVector4( -X.E() * X.r(), B_ONE );
         return res;
     }
     
@@ -72,16 +70,16 @@ namespace arb
     inline BTransform
     fromHomogeneous( const BMatrix4 &M ) 
     {
-        return BTransform(BMatrix3(M), BVector3(M[3]));
+        return BTransform( arb::transpose(BMatrix3(M)), BVector3(M[3]) );
     }
 
     /// Converts a base-to-body homogeneous matrix $M$ to a spatial transform $X$.
     inline BTransform 
     fromHomogeneousInverse( const BMatrix4 &M ) 
     {
-        const BMatrix3 E = arb::transpose(BMatrix3(M));  // rotation: base-to-body
-        const BVector3 t = BVector3(M[3]);               // translation of the base-to-body matrix (-E * r)
-        return BTransform(E, -(E * t));
+        const BMatrix3 E(M);       // rotation: base-to-body
+        const BVector3 t(-M[3]);   // translation of the base-to-body matrix (-E * r)
+        return BTransform( E, arb::transpose(E) * t );
     }
     
 }

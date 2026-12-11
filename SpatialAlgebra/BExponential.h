@@ -120,8 +120,8 @@ namespace arb {
         const BMatrix3 E = exp(w);
         
         const BMatrix3 J = leftJacobian(w);
-        const BVector3 r = -(J * l);
-        
+        //const BVector3 r = -(J * l);
+        const BVector3 r = -(arb::transpose(E) * (J * l));
         return BTransform(E, r);
     }
     
@@ -199,38 +199,39 @@ namespace arb {
         return I - B_HALF * W + (A * B) * (W * W);
     }
     
-    /// Logarithm map log : SE(3) -> se(3): returns the motion vector v with exp(v) == X.
+    /// Logarithm map log : SE(3) -> se(3): returns the motion vector v with arb::exp(v) == X.
     inline BVector6
     log( const BTransform &X )
     {
         const BMatrix3 &R = X.E();
-        const BVector3  p =  -X.r(); 
         
         // angular part
         const BVector3 w = log(R);
         
         // linear part - v = J^{-1}(w) * p
         const BMatrix3 Jinv = leftJacobianInverse(w);
-        const BVector3 v = Jinv * p;
+        const BVector3 p    = -(R * X.r());
+        const BVector3 v    = Jinv * p;
         
         return BVector6(w, v);
     }
    
-    /// Matrix exponential of a 6x6 motion generator m = crossm(v).
+    /// Matrix exponential of a 6x6 motion generator m = arb::crossm(v).
     inline BMatrix6
     expm( const BMatrix6 &m )  { return arb::toMotion(exp(uncross(m))); }
 
-    /// Matrix logarithm of a transform X. Returns the 6x6 motion generator crossm(log(X)).
+    /// Matrix logarithm of a transform X. Returns the 6x6 motion generator arb::crossm(log(X)).
     inline BMatrix6
     logm( const BTransform &X )  { return arb::crossm(log(X)); }
     
-    /// Matrix logarithm of a 6x6 motion transform matrix X (as returned by BMatrix6(BTransform).
+    /// Matrix logarithm of a 6x6 motion transform matrix X (as returned by BMatrix6(BTransform)).
     inline BMatrix6
-    logm( const BMatrix6 &X ) 
+    logm( const BMatrix6 &X )
     {
-        const BMatrix3 E = X.topLeft();
-        const BMatrix3 Z = X.botLeft() * arb::transpose(E);
-        const BVector3 r = -arb::uncross(Z);
+        const BMatrix3 E  = X.topLeft();
+        const BMatrix3 ET = arb::transpose(E);
+        const BMatrix3 Z  = X.botLeft() * ET;
+        const BVector3 r  = ET * (-arb::uncross(Z));
         return arb::logm(BTransform(E, r));
     }
 

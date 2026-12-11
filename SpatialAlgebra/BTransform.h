@@ -1,4 +1,4 @@
-/*! 
+/*!
 
          $$$$$$$$$$$$$$$$$$$$
          $   BTransform.h   $
@@ -12,25 +12,30 @@
  
  ---
 
- @brief A compact representation of spatial (Plücker) Transforms (see Featherstone, RBDA, Section 2.8, page 20, and Appendix A3, page 245).
- 
- Convention: A spatial transform $X(E,r)$ maps base-frame coordinates to body-frame coordinates.
-    - $E$ is the body-to-base rotation (its columns are the body axes in base coordinates).
-    - $r$ is the position of the body-frame origin, expressed in base coordinates.
-    - The inverse is $(E^T, -E^T r)$.
 
- Points (consistent with spatial methods and BHomogeneous.h):
+ @brief A compact representation of spatial (Plücker) Transforms
+ (see Featherstone, RBDA, Section 2.8, page 20, and Appendix A3, page 245).
  
-        X.apply(p)           =  E^T (p - r)    base coordinates -> body coordinates
-        X.applyTranspose(p)  =  r + E p        body coordinates -> base coordinates
+ Convention: A spatial transform X(E, r) is parameterized by rotation E
+ (mapping base vectors to body vectors, so E^T maps body to base) and
+ translation r (position of the body-frame origin in base coordinates).
+
+ Homogeneous forms (matching BHomogeneous.h):
+        body -> base : [[E^T,    r], [0, 1]]  =>  p_base = E^T * p_body + r
+        base -> body : [[E,  -E * r], [0, 1]]  =>  p_body = E * (p_base - r)
+ 
+ Points:
+        X.apply(p)          = E * (p - r)      base coordinates -> body coordinates
+        X.applyTranspose(p) = E^T * p + r      body coordinates -> base coordinates
+
+ Motion vectors transform by X while force vectors transform by the dual
+ X^* = X^{-T} (see Featherstone, RBDA, Section 2.6, eq. 2.13, p. 18).
  
 
- Motion vectors are transformed by $X$ while force vectors are transformed by the dual $X^{*} = X^{-T}$ (see Featherstone, RBDA, Section 2.6, eqn 2.13, page 18).
- 
  
  This class employs a compact representation of spatial transformations.
  Instead of using a full 6x6 matrix, the class only stores a 3x3  rotation matrix $E$
- and a 3D translation vector $r$ to represent a spatial transformation. 
+ and a 3D translation vector $r$ to represent a spatial transformation.
  It also provides some efficient matrix operations such as composition
  and transformation of spatial vectors.
  
@@ -54,40 +59,37 @@
  }
  @endcode
 
- Relationship to RBDL:
- 
- ARB matrices are glm matrices. glm constructors fill column by column, whereas
- Eigen/RBDL initialisers fill row by row. The RBDL code for Xrotz(t) therefore becomes,
- when the argument list is transcribed unchanged, the transposed matrix: arb::rotz(t) is the active rotation,
- while the $E$ stored by RBDL's Xrotz(t) is rotz(-t). Hence $E_ARB = (E_RBDL)^T$, and the
- spatial methods apply $E^T$ where RBDL applies $E$.
- Both ARB and RBDL give the same result when a transform is applied to a spatial vector.
+
  
  A spatial transform $X$ as a block 6x6 matrix in this implementation has the form:
 
          |     E      0  |
-         | -rx * E    E  |
+         | -E * rx    E  |
 
  where rx = arb::cross(r) (see BTransform::operator BMatrix6()).
  
  The remaining transforms have analytic block definitions (which differ from
  the usual matrix definitions) for inverse and transpose:
 
+ 
+         X       =  |     E      0  |
+                    | -E * rx    E  |
+ 
          X^{-1}  =  |    E^T      0  |
-                    | E^T * rx   E^T |
+                    | rx * E^T   E^T |
          
-         X^T     =  | E^T    E^T * rx |
+         X^T     =  | E^T    rx * E^T |
                     |  0         E^T  |
          
-         X^*  =     | E  -rx * E |
+         X^*  =     | E  -E * rx |
                     | 0      E   |
          
- where  $X^* = X^{-T}$ (see RBDA, page 22). 
+ where  X^* = X^{-T} (see RBDA, page 22).
  
  When transforming a spatial inertia $I$ by a spatial transform $X$ (see RBDA, eqn 2.66, page 34)
  
-            X.apply(I)           = X^* I X^{-1} 
-            X.applyTranspose(I)  = X^T I X  
+            X.apply(I)           = X^* I X^{-1}
+            X.applyTranspose(I)  = X^T I X
  
 
  @note BMatrix3 $E$ is a rotation; the transpose of a rotation $E^T$ is also its inverse $E^{-1}$
@@ -97,6 +99,7 @@
  @see https://en.wikipedia.org/wiki/Frame_of_reference
  
 */
+
 
 
 
@@ -119,7 +122,7 @@ class BTransform
 public:
     
     BTransform( void )=default;
-    /// performs a translate then rotate i.e. Xrot(glm::radians(theta), axis) * Xtrans(trans); 
+    /// First we translate then we rotate i.e. Xrot(glm::radians(theta), axis) * Xtrans(trans);
     constexpr BTransform( const BMatrix3 &rot, const BVector3 &trans = B_ZERO_3 ): m_E(rot), m_r(trans) {}
     constexpr explicit BTransform( const BVector3 &trans ): m_E(B_IDENTITY_3x3), m_r(trans) {}
     ~BTransform( void )=default;
@@ -127,26 +130,36 @@ public:
     void
     clear( void ) {  m_E = B_IDENTITY_3x3; m_r = B_ZERO_3; }
 
-    /// convert to a 6x6 motion transform (equivalent to arb::toMotion() in BAdjoint.h)
-    operator BMatrix6( void ) const 
+   
+    /// Convert to a 6x6 motion matrix form (equivalent to arb::toMotion() in BAdjoint.h).
+    operator BMatrix6( void ) const
     {
-        return BMatrix6( m_E, B_ZERO_3x3, arb::cross(-m_r) * m_E, m_E );
+        return BMatrix6( m_E, B_ZERO_3x3, -m_E * arb::cross(m_r), m_E );
+    }
+    
+    
+    /// Transform composition or multiplication so that BMatrix6(X * Y) == BMatric6(X) * BMatric6(Y).
+    BTransform
+    operator*( const BTransform &rhs ) const
+    {
+        // RBDyn uses  return PTransform<T>(E_ * pt.E_, pt.r_ + pt.E_.transpose() * r_);
+        return BTransform(m_E * rhs.m_E, rhs.m_r + (arb::transpose(rhs.m_E) * m_r));
     }
     
     void
-    set( const BMatrix3 &E, const BVector3 &r = B_ZERO_3 ) 
+    set( const BMatrix3 &E, const BVector3 &r = B_ZERO_3 )
     {
         m_E = E; m_r = r;
     }
     
     void
-    set( const BVector3 &r ) 
+    set( const BVector3 &r )
     {
         m_E = B_IDENTITY_3x3; m_r = r;
     }
     
 
-    /// rotation preserves coordinate frame origin
+    /// Rotation - preserves coordinate frame origin.
     const BMatrix3&
     E( void ) const { return m_E; }
 
@@ -156,7 +169,7 @@ public:
     void
     E( const BMatrix3 &m ) { m_E = m; }
     
-    /// translation moves coordinate frame origin
+    /// Translation - moves coordinate frame origin.
     const BVector3&
     r( void ) const { return m_r; }
 
@@ -166,142 +179,155 @@ public:
     void
     r( const BVector3 &v ) { m_r = v; }
     
- 
-    BTransform 
-    operator*( const BTransform &rhs ) const 
-    {
-        return BTransform(rhs.m_E * m_E, rhs.m_r + (rhs.m_E * m_r));
-    }
     
-    BMatrix6 
-    operator*( const BMatrix6 &rhs ) const 
-    {
-        return BMatrix6(*this) * rhs;
-    }
+    BMatrix6
+    operator*( const BMatrix6 &rhs ) const  {  return BMatrix6(*this) * rhs; }
     
-    BVector6 
-    operator*( const BVector6 &v ) const 
-    // return X * v
+    BVector6
+    operator*( const BVector6 &v ) const { return apply(v); }
+
+    /// Return X * v
+    BVector6
+    apply( const BVector6 &v ) const
+    {
+        const BVector3 ang = v.ang();
+        const BVector3 lin = v.lin() - arb::cross(m_r, ang);
+        return BVector6(m_E * ang, m_E * lin);
+    }
+
+    /// Return X^T * f
+    BVector6
+    applyTranspose( const BVector6 &f ) const
     {
         const BMatrix3 ET = arb::transpose(m_E);
-        const BVector3 v_ang = v.ang();
-        const BVector3 v_rxw = v.lin() - arb::cross(m_r, v_ang);
-        return BVector6(ET * v_ang, ET * v_rxw);
-    }
-
-    BVector6 
-    apply( const BVector6 &v ) const { return operator*(v); }
-
-    BVector6 
-    applyTranspose( const BVector6 &f ) const
-    // return X^T * f 
-    {
-        const BVector3 ETf = m_E * f.lin();
-        const BVector3 aux = m_E * f.ang() + arb::cross(m_r, ETf);
-        return BVector6(aux, ETf);
+        const BVector3 lin = ET * f.lin();
+        const BVector3 ang = ET * f.ang() + arb::cross(m_r, lin);
+        return BVector6(ang, lin);
     }
 
 
-    BMatrix63 
-    operator*( const BMatrix63 &u ) const 
-    // return X * u
+    BMatrix63
+    operator*( const BMatrix63 &u ) const  { return apply(u); }
+ 
+    /// Return X * u
+    BMatrix63
+    apply( const BMatrix63 &u ) const
     {
-        const BMatrix3 ang = u.top() * m_E;
-        const BMatrix3 lin = (u.bot() - (u.top() * arb::cross(m_r))) * m_E;                 
+        const BMatrix3 ang = u.top();
+        const BMatrix3 lin = u.bot() - arb::cross_mult(m_r, ang);
+        return BMatrix63(m_E * ang, m_E * lin);
+    }
+   
+    /// Return X^T * u
+    BMatrix63
+    applyTranspose( const BMatrix63 &u ) const
+    {
+        const BMatrix3 ET = arb::transpose(m_E);
+        const BMatrix3 lin = ET * u.bot();
+        const BMatrix3 ang = ET * u.top() + arb::cross_mult(m_r, lin);
         return BMatrix63(ang, lin);
     }
-    
-    BMatrix63 
-    apply( const BMatrix63 &u ) const { return operator*(u); }
-   
-    BMatrix63 
-    applyTranspose( const BMatrix63 &u ) const
-    // return X^T * u
-    {
-        const BMatrix3 ET = arb::transpose(m_E);
-        const BMatrix3 ETf = u.bot() * ET; 
-        const BMatrix3 ang = u.top() * ET + ETf * arb::cross(m_r);  
-        return BMatrix63(ang, ETf);
-    }
 
-
-    /// base coordinates -> body coordinates: E^T (p - r)
+    /// Transform base to body coordinates E(p - r); equivalent to arb::toHomogeneousInverse().
     BVector3
-    apply( const BVector3 &p ) const { return arb::transpose(m_E) * (p - m_r); }
-    
-    /// body coordinates -> base coordinates: r + E p
-    BVector3
-    applyTranspose( const BVector3 &p ) const { return m_r + (m_E * p); }
+    apply( const BVector3 &p ) const { return m_E * ( p - m_r ); }
 
- 
+    /// Transform body to base coordinates E^T(p + r); equivalent to arb::toHomogeneous().
+    BVector3
+    applyTranspose( const BVector3 &p ) const { return (arb::transpose(m_E) * p) + m_r; }
+
+
+    /// Return X^* I X^{-1}
     BRBInertia
     apply( const BRBInertia &rbi ) const
-    // return X^* I X^{-1}
     {
+        const BScalar  m   = rbi.mass();
+        const BVector3 &h0 = rbi.h();
+        const BVector3 h   = (h0 - (m * m_r));
+        const BMatrix3 I  = rbi.I() + makeAux(h0, -m);
+        //const BMatrix3 I  = rbi.I() + arb::cross_mult(m_r, arb::cross(h0)) + arb::cross_mult(h, arb::cross(m_r));
+        const BMatrix3 Ip   = m_E * I * arb::transpose(m_E);
+        return BRBInertia( m, m_E * h, Ip );
+    }
+
+    /// Return X^T I X
+    BRBInertia
+    applyTranspose( const BRBInertia &rbi ) const
+    {
+        const BVector3 &h0  = rbi.h();
         const BMatrix3 ET  = arb::transpose(m_E);
-        const BVector3 h   = ET * (rbi.h() - (rbi.mass() * m_r)); 
-        const BMatrix3 rx  = arb::cross(m_r);
-        const BMatrix3 aux = (rx * arb::cross(rbi.h())) + ((arb::cross(rbi.h() - rbi.mass() * m_r) * rx));
-        const BMatrix3 I   =  ET * (rbi.I() + aux) * m_E;
-        return BRBInertia( rbi.mass(), h, I );
+        const BVector3 ETh = ET * h0;
+        const BScalar  m   = rbi.mass();
+        const BVector3 h   = ETh + (m * m_r);
+        const BMatrix3 I   = ET * rbi.I() * m_E - makeAux(ETh, m);
+        //const BMatrix3 I = ET * rbi.I() * m_E - arb::cross_mult(m_r, arb::cross(ETh)) - arb::cross_mult(h, arb::cross(m_r));
+        return BRBInertia(m, h, I);
     }
     
-     
-    BRBInertia 
-    applyTranspose( const BRBInertia &rbi ) const 
-    // return X^T I X 
+
+    /// Return X^* Ia X^{-1}
+    BABInertia
+    apply( const BABInertia &abi ) const
     {
-        const BVector3 Eh = m_E * rbi.h();
-        const BVector3 h  = Eh + (rbi.mass() * m_r); 
-        BMatrix3 I = m_E * rbi.I() * arb::transpose(m_E);
-        BScalar c = arb::dot(Eh + h, m_r);
-        BVector3 col0 = m_r[0] * Eh + h[0] * m_r;
-        BVector3 col1 = m_r[1] * Eh + h[1] * m_r;
-        BVector3 col2 = m_r[2] * Eh + h[2] * m_r;
-        col0[0] -= c; col1[1] -= c; col2[2] -= c;
-        I -= BMatrix3(col0, col1, col2);
-        return BRBInertia( rbi.mass(), h, I );
+        const BMatrix3 &M = abi.M();
+        const BMatrix3 &H = abi.H();
+        const BMatrix3 Hrx = H - arb::cross_mult(m_r, M);
+        const BMatrix3 I  = abi.I() - arb::cross_mult(m_r, arb::transpose(H)) + Hrx * arb::cross(m_r);
+        const BMatrix3 ET  = arb::transpose(m_E);
+        const BMatrix3 Mp   = m_E * M * ET; // Note M and I are symmetric.
+        const BMatrix3 Ip   = m_E * I * ET;
+        const BMatrix3 Hp   = m_E * Hrx * ET;
+        return BABInertia(Mp, Hp, Ip);
     }
-    
-    BABInertia 
-    apply( const BABInertia &abi ) const  
-    // return X^* I X^{-1} 
-    {
-        const BMatrix3 rx = arb::cross(m_r);
-        const BMatrix3 H = abi.H() - (rx * abi.M());
-        const BMatrix3 I = abi.I() - (rx * arb::transpose(abi.H()) ) + (H * rx);
-        const BMatrix3 ET = arb::transpose(m_E);
-        return BABInertia( ET * abi.M() * m_E,  ET * H * m_E,  ET * I * m_E );
-    }
-    
-    BABInertia 
+
+    /// Return X^T Ia X
+    BABInertia
     applyTranspose( const BABInertia &abi ) const
-    // return X^T I X 
     {
         const BMatrix3 ET = arb::transpose(m_E);
-        const BMatrix3 M = m_E * abi.M() * ET;
-        const BMatrix3 H = m_E * abi.H() * ET;
-        const BMatrix3 I_orig = m_E * abi.I() * ET;
-        const BMatrix3 rx = arb::cross(m_r);
-        const BMatrix3 rxM = rx * M;
-        const BMatrix3 rxH = rx * H; 
-        const BMatrix3 I = I_orig - rxH + (arb::transpose(H) - rxM) * rx;
-        return BABInertia( M, H - arb::transpose(rxM), I );
+        const BMatrix3 Ip = ET * abi.I() * m_E;
+        const BMatrix3 Hp = ET * abi.H() * m_E;
+        const BMatrix3 Mp = ET * abi.M() * m_E;
+        const BMatrix3 rxMp = arb::cross_mult(m_r, Mp);
+        const BMatrix3 rxHT = arb::cross_mult(m_r, arb::transpose(Hp));
+        const BMatrix3 H  = Hp + rxMp;
+        const BMatrix3 I  = Ip + rxHT - H *  arb::cross(m_r);
+        return BABInertia( Mp, H, I );
     }
+   
     
-    bool 
+    bool
     operator==( const BTransform &v ) const { return (m_r == v.m_r) && (m_E == v.m_E); }
     
-    bool 
+    bool
     operator!=( const BTransform &v ) const { return (m_r != v.m_r) || (m_E != v.m_E); }
     
-    friend std::istream& 
+    friend std::istream&
     operator>>( std::istream &istr, BTransform &m );
     
     friend std::ostream&
     operator<<( std::ostream &ostr, const BTransform &m );
     
 private:
+    
+    inline constexpr BMatrix3
+    makeAux(const BVector3 &a, BScalar k) const
+    // const BMatrix3 aux1 = rx * hx + hx * rx - m * rx * rx;
+    {
+        const BVector3 b = (a + B_HALF * k * m_r);
+        const BScalar xy = b[0] * m_r.y + m_r.x * b[1];
+        const BScalar xz = b[0] * m_r.z + m_r.x * b[2];
+        const BScalar yz = b[1] * m_r.z + m_r.y * b[2];
+        
+        const BVector3 p = (b * m_r);
+        const BScalar xx = -B_TWO * (p[1] + p[2]);
+        const BScalar yy = -B_TWO * (p[0] + p[2]);
+        const BScalar zz = -B_TWO * (p[0] + p[1]);
+
+        return BMatrix3(xx, xy,  xz,
+                        xy, yy,  yz,
+                        xz, yz,  zz);
+    }
     
     BMatrix3 m_E; // rotation - note the transpose of a rotation is also its inverse
     BVector3 m_r; // translation - inverse translation is -m_r
@@ -319,35 +345,35 @@ const BTransform B_IDENTITY_TRANS(B_IDENTITY_3x3, B_ZERO_3);
 namespace arb
 {
 
-    inline constexpr BTransform 
-    inverse( const BTransform &X )  
-    // return  X^{-1}
-    { 
-        const BMatrix3 ET = arb::transpose(X.E()); 
-        return BTransform(ET, -ET * X.r()); 
+    /// Return  X^{-1}
+    inline constexpr BTransform
+    inverse( const BTransform &X )
+    {
+        const BMatrix3 ET = arb::transpose(X.E());
+        return BTransform(ET, -X.E() * X.r());
     }
-    
+
     //
     // rotations, see RBDA, Section 2.8, table, 2.2, page 23
     //
     
     /// @warning angle in radians, axis *must* be normalised
-    inline constexpr BTransform 
+    inline constexpr BTransform
     Xrot( BScalar theta, const BVector3 &axis ) { return BTransform(rot(theta, axis)); }
     
     /// @warning  angle in radians
-    inline constexpr BTransform 
+    inline constexpr BTransform
     Xrotx( BScalar theta ) { return BTransform(rotx(theta)); }
 
     /// @warning  angle in radians
-    inline constexpr BTransform 
+    inline constexpr BTransform
     Xroty( BScalar theta ) { return BTransform(roty(theta)); }
 
     /// @warning  angle in radians
-    inline constexpr BTransform 
+    inline constexpr BTransform
     Xrotz( BScalar theta ) { return BTransform(rotz(theta)); }
 
-    inline constexpr BTransform 
+    inline constexpr BTransform
     Xtrans( const BVector3 &r ) { return BTransform( B_IDENTITY_3x3, r ); }
     
 }
@@ -361,7 +387,7 @@ operator<<( std::ostream &ostr, const BTransform &m )
 }
 
 
-inline std::istream& 
+inline std::istream&
 operator>>( std::istream &istr, BTransform &m )
 {
     istr >> m.m_E >> m.m_r;
@@ -370,5 +396,8 @@ operator>>( std::istream &istr, BTransform &m )
 
 
 #endif
+
+
+
 
 

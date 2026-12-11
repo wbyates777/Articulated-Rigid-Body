@@ -76,33 +76,36 @@ public:
         m_data = { h[0], h[1], h[2], t[0], t[1], t[2] };
     }
     
-    ///
-    /// angular component
-    ///
+
+    /// Angular component.
     void
     ang( BScalar s ) { m_data[0] = s; m_data[1] = s; m_data[2] = s; }
 
+    /// Angular component.
     void
     ang( BScalar s0, BScalar s1, BScalar s2 ) { m_data[0] = s0; m_data[1] = s1; m_data[2] = s2; }
     
+    /// Angular component.
     void
     ang( const BVector3 &v ) { m_data[0] = v[0]; m_data[1] = v[1]; m_data[2] = v[2]; }
 
+    /// Angular component.
     constexpr BVector3
     ang( void ) const { return BVector3(m_data[0], m_data[1], m_data[2]); }
-
-    ///    
-    /// linear component
-    ///
+   
+    /// Linear component.
     void
     lin( BScalar s ) { m_data[3] = s; m_data[4] = s; m_data[5] = s; }
 
+    /// Linear component.
     void
     lin( BScalar s3, BScalar s4, BScalar s5 ) { m_data[3] = s3; m_data[4] = s4; m_data[5] = s5; }
     
+    /// Linear component.
     void
     lin( const BVector3 &v ) { m_data[3] = v[0]; m_data[4] = v[1]; m_data[5] = v[2]; }
     
+    /// Linear component.
     constexpr BVector3
     lin( void ) const { return BVector3(m_data[3], m_data[4], m_data[5]); }
     
@@ -202,7 +205,7 @@ private:
     std::array<BScalar, 6> m_data;
 };
 
-/// scalar multiplication
+/// Scalar multiplication.
 inline BVector6 
 operator*( BScalar s, const BVector6 &v ) { return v * s; } 
 

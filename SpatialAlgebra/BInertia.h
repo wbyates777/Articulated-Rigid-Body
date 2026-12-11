@@ -39,9 +39,9 @@
  cylinder( BScalar mass, BScalar radius, BScalar length )
  {
      BVector3 diag;
-     diag[0] = ((1.0 / 12.0) * mass * (3 * radius * radius) + (length * length)); // I_x
-     diag[1] = ((1.0 / 12.0) * mass * (3 * radius * radius) + (length * length)); // I_y
-     diag[2] = ((1.0 / 2.0) * mass * (radius * radius));                          // I_z
+     diag[0] = ((1.0 / 12.0) * mass * (3 * radius * radius + length * length)); // I_x
+     diag[1] = ((1.0 / 12.0) * mass * (3 * radius * radius + length * length)); // I_y
+     diag[2] = ((1.0 / 2.0) * mass * radius * radius);                          // I_z
      
      return BInertia(mass, diag);
  }
@@ -78,12 +78,12 @@ public:
     constexpr BInertia( BScalar m, const BMatrix3 &I_o ) : m_mass(m), m_h(B_ZERO_3), m_I(I_o) {} 
     constexpr BInertia( BScalar m, const BVector3 &com, const BMatrix3 &I_com ) : m_mass(m), 
                                                                                   m_h(m * com), 
-                                                                                  m_I(I_com + m * arb::crosst(com)) {}
+                                                                                  m_I(I_com + m * arb::cross2t(com)) {}
     
     constexpr BInertia( BScalar m, const BVector3 &com, const BVector3 &diag ) : m_mass(m), m_h(m * com), m_I(B_ZERO_3x3)
     {
         m_I[0][0] = diag[0];  m_I[1][1] = diag[1];  m_I[2][2] = diag[2]; 
-        m_I += m_mass * arb::crosst(com);
+        m_I += m_mass * arb::cross2t(com);
     }
     
     constexpr BInertia( BScalar m, const BVector3 &diag ) : m_mass(m), m_h(B_ZERO_3), m_I(B_ZERO_3x3)
@@ -102,28 +102,32 @@ public:
     void
     set( BScalar m, const BVector3 &com, const BMatrix3 &I_com  ) 
     {
-        m_mass = m;  m_h = m * com;  m_I = I_com + m * arb::crosst(com);  
+        m_mass = m;  m_h = m * com;  m_I = I_com + m * arb::cross2t(com);
     }
     
-    
-    operator const BMatrix3&( void ) const { return m_I; } ///< inertia at body frame origin
+    /// Convert to inertia at body frame origin to matrix form.
+    operator const BMatrix3&( void ) const { return m_I; }
  
-    BScalar 
+    BScalar
     mass( void ) const { return m_mass; } 
     
+    /// Magnitude and direction of linear momentum; first moment of mass.
     const BVector3&
     h( void ) const { return m_h; } 
     
-    const BMatrix3& 
-    I( void ) const { return m_I; }  ///< inertia at body frame origin
+    /// 3D-rotational inertia at body frame origin; second moment of mass.
+    const BMatrix3&
+    I( void ) const { return m_I; }
 
-    BMatrix3 
-    Icom( void ) const { return (m_mass < B_EPS) ? m_I : m_I - (arb::crosst(m_h) / m_mass); }  ///< inertia at com
+    /// 3D-rotational inertia at centre of mass (com).
+    BMatrix3
+    Icom( void ) const { return (m_mass < B_EPS) ? m_I : m_I - (arb::cross2t(m_h) / m_mass); }  
     
+    /// Centre of mass (com).
     BVector3
     com( void ) const { return (m_mass < B_EPS) ? B_ZERO_3 : m_h / m_mass; }  
  
-    
+    /// Rotate the inertia.
     void
     rotate( const BMatrix3 &R ) 
     {
@@ -131,25 +135,25 @@ public:
         m_I = R * m_I * arb::transpose(R);
     }
     
-    /// parallel axis theorem
-    void 
+    /// Shift the inertia using parallel axis theorem.
+    void
     shift( const BVector3 &p )  
     {
         const BVector3 h_new = m_h + (m_mass * -p);
         const BMatrix3 px = arb::cross(-p); 
-        const BMatrix3 hx = arb::cross(m_h);   
+        const BMatrix3 hx = arb::cross(m_h);
         const BMatrix3 hx_new = arb::cross(h_new);
         
         m_I -= (px * hx) + (hx_new * px);
         m_h = h_new;
     }
     
-    /// matches spatial transform X(E,r)
-    void 
+    /// Transform inertia. This matches spatial transform X(E,r) (see BTransform).
+    void
     transform( const BMatrix3& E, const BVector3 &r ) 
     {
         shift(r);
-        rotate(arb::transpose(E));
+        rotate(E);
     }
 
     
@@ -234,15 +238,15 @@ public:
         return (m_mass != v.m_mass) || (m_h != v.m_h) || (m_I != v.m_I);
     }
     
-    
-    bool 
+    /// Check the validity of this inertia.
+    bool
     valid( void ) const 
     {
         if (m_mass < 0.0) 
             return false;
         
         // handle the massless case (valid for pure coordinate frames)
-        if (m_mass == 0.0) 
+        if (m_mass == B_ZERO) 
             return (m_h == B_ZERO_3 && m_I == B_ZERO_3x3);
         
         // triangle inequality only strictly applies at com.
@@ -278,14 +282,14 @@ private:
 };
 
 
-/// scalar multiplication
+/// Scalar multiplication.
 inline BInertia 
 operator*( BScalar s, const BInertia &m ) { return m * s; }
 
 #ifndef GLM_FORCE_INTRINSICS
-constexpr BInertia B_ZERO_INERTIA(0.0, B_ZERO_3x3);
+constexpr BInertia B_ZERO_INERTIA(B_ZERO, B_ZERO_3x3);
 #else
-const BInertia B_ZERO_INERTIA(0.0, B_ZERO_3x3);
+const BInertia B_ZERO_INERTIA(B_ZERO, B_ZERO_3x3);
 #endif
 
 inline std::ostream&
