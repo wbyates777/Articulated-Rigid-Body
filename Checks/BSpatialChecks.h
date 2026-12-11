@@ -26,8 +26,8 @@
 #define BSPATIALCHECKS_H
 
 
-
-int 
+///  return 0 for success and 1 for failure
+int
 check( int count = 1, int seed = 123 );
 
 

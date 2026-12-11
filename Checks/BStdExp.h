@@ -57,7 +57,33 @@
   @warning std_log produces errors at rotations close to B_PI_2.
  
 */
-
+/*
+void
+test( void )
+{
+    int count = 0;
+    while(test_exp)
+    {
+        // BMatrix3 M = arb::rndRot();
+        BScalar theta = arb::rndFloat(-B_PI, B_PI);
+        BVector3 axis = arb::rndNormal3();
+        BMatrix3 M =  glm::mat3_cast(glm::angleAxis(theta, axis));
+    
+        BVector6 v = arb::std_log(BMatrix4(M));
+        BMatrix4 M_2 = arb::std_exp(v);
+        test_exp = arb::nearZero(BMatrix4(M)-M_2);
+        if (!test_exp)
+        {
+            std::cout <<count << std::endl;
+            std::cout << M << std::endl;
+            std::cout << M_2 << std::endl;
+            std::cout << glm::degrees(theta) << std::endl;
+            test_exp = true;
+        }
+        count++;
+    }
+}
+*/
 
 #ifndef BSTDEXP_H
 #define BSTDEXP_H

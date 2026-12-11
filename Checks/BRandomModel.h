@@ -1,0 +1,80 @@
+/*! 
+
+         $$$$$$$$$$$$$$$$$$$$$$
+         $   BRandomModel.h   $
+         $$$$$$$$$$$$$$$$$$$$$$
+
+ @file BRandomModel.h
+ @ingroup Checks
+ date 07/04/2026
+ 
+ by W.B. Yates
+ 
+ ---
+ 
+ @brief Generate random models and model states for testing.
+ 
+*/
+
+
+#ifndef BRANDOMMODEL_H
+#define BRANDOMMODEL_H
+
+
+#ifndef BMODEL_H
+#include "BModel.h"
+#endif
+
+#ifndef BMODELSTATE_H
+#include "BModelState.h"
+#endif
+
+namespace arb
+{
+    
+  
+    /// @brief Generate a random tree-structured model of bodyNum bodies and joints.
+    ///
+    /// Returns a model consisting of bodyNum randomly generated bodies (with mass and inertial characteristics)
+    /// connected using joints randomly selected from a set of 16 BJoint::jtype types.
+    /// Random models should be validated.
+    /// @param[in] bodyNum  construct a random model of bodyNum bodies and joints
+    /// @return a random tree-structured model
+    /// @warning Random models cannot generally be saved or loaded via the URDFManager because they contain joint types not
+    /// supported by the URDF format (see URDFManager.h).
+    BModel
+    rndModel( int bodyNum );
+
+    /// @brief Test the validity of model.
+    /// A models can be validated by testing it against the identity
+    ///
+    ///             ABA(q, qdot, RNEA(q, qdot, acc)) ≈ acc
+    ///
+    /// for some given accelerations acc.
+    ///
+    /// Models can fail this test for a number of physical or mathematical reasons.
+    ///
+    /// - Physical issues: Models with large mass ratios or inertias whose
+    ///    centers of mass (COMs) are far from the body's frame origin can exhibit
+    ///    instability when gravity is enabled.
+    /// - Mathematical issues: Euler angle singularities can cause failures (gimbal lock),
+    ///    i.e when EulerXYZ hits ±B_PI_2 on the middle axis.
+    ///
+    /// @param[in] model an articulated ridgid body model
+    /// @param[in] Ntrials the number of random model states to test
+    /// @param[in] tol the maximum error tolerance
+    /// @return true if the model passes the test; false otherwise.
+    bool
+    isvalid( BModel &model, int Ntrials = 40, double tol = 1E-3 );
+
+
+    /// Generate a non-zero random initial state for model m, use any limits set in joint params
+    BModelState
+    rndModelState( const BModel &m );
+
+}
+
+
+#endif
+
+
