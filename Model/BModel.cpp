@@ -21,10 +21,9 @@ BModel::BModel( int expected_dof ):  m_dof_count(0),
                                      m_q_size(0), 
                                      m_qdot_size(0), 
                                      m_fbd(0),
-                                     m_name("myrobot"),
+                                     m_name("NONAME"),
                                      m_gravity(B_ZERO_3),
                                      m_lambda(),
-                                     m_qindex(),
                                      m_joint(),
                                      m_body(),
                                      m_fixed(), 
@@ -33,7 +32,6 @@ BModel::BModel( int expected_dof ):  m_dof_count(0),
     m_fbd = std::numeric_limits<BBodyId>::max() / 2;
     
     m_lambda.reserve(expected_dof);
-    m_qindex.reserve(expected_dof);
     m_joint.reserve(expected_dof);
     m_body.reserve(expected_dof);
     m_fixed.reserve(expected_dof);
@@ -48,7 +46,6 @@ BModel::clear( void )
     m_gravity = B_ZERO_3;
     
     m_lambda.clear();
-    m_qindex.clear();
     m_joint.clear();
     m_body.clear();
     m_fixed.clear(); 
@@ -63,7 +60,6 @@ BModel::init( void )
 // setup and initialise
 {
     m_lambda.push_back(0);
-    // qindex[0] starts at joint[1]
     
     m_body.resize(1);
     m_body[0].clear();
@@ -333,7 +329,8 @@ BModel::addFloatBaseJoint( BBodyId parent_id,
     BBodyId null_parent = addBody(parent_id,
                           joint_frame,
                           BJoint::TransXYZ,
-                          null_body);
+                          null_body,
+                          body_name + "_Translate");
     
     return addBody(null_parent,
                    B_IDENTITY_TRANS,
@@ -469,7 +466,6 @@ BModel::addBody( BBodyId parent_id,
     // calculate DoF-count, w-indexes, and q-sizes
     calcDoF();
 
-
     return bid; 
 }
 
@@ -478,9 +474,10 @@ BModel::calcDoF( void )
 // joint parameter space - calculate Degrees-of-Freedom count, w-indexes, and q-sizes
 {
     m_dof_count = 0;
-    for (int i = 1; i < m_joint.size(); ++i) 
+    for (int i = 1; i < m_joint.size(); ++i)
+    {
         m_dof_count += m_joint[i].DoFCount();
-        
+    }
     int multdof3 = 0;
     for (int i = 1; i < m_joint.size(); ++i) 
     {
@@ -494,7 +491,7 @@ BModel::calcDoF( void )
     m_q_size    = m_dof_count + multdof3;
     m_qdot_size = m_dof_count;
     
-    int qidx = 0;
+    int qidx = 0; 
     m_qindex.resize(m_dof_count  + multdof3);
     for (int i = 1; i < m_joint.size(); ++i)
     {
@@ -506,7 +503,6 @@ BModel::calcDoF( void )
 
     }
 }
-
 
 void 
 BModel::setBody(BBodyId bid, const BInertia &inertia)

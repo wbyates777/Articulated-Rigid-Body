@@ -16,7 +16,7 @@
  
  The ARB library (following RBDL) supports a number of joints :
 
-  | Joint Type | DoF  | Description | Representation | 
+  | Joint Type | DoF  | Description | Representation |
 | :---       | ---: | :---        | :---           |
 | Fixed1     |  0   |  Compressible rigid connection between links.  |  Identity Transform |
 | Fixed2     |  0   |  Incompressible rigid connection between links.  |  Identity Transform |
@@ -28,11 +28,24 @@
 | Floating Base  |  6  | Unconstrained 3D motion of the root.  |  Vector3 + Quaternion |
  
  Fixed1 joints do not cause any overhead as the bodies that are
- rigidly connected to are merged into a moving parent body. By doing so Fixed1 joints 
+ rigidly connected to are merged into a moving parent body. By doing so Fixed1 joints
  do not add computational costs when performing dynamics computations.
  
- Fixed2 joints are not merged into a single body and are added as distinct 
+ Fixed2 joints are not merged into a single body and are added as distinct
  bodies (with mass etc) that are fixed, that is, rigidly connected.
+ 
+ 
+ For the Euler angle joints note that:
+ @code{.cpp}
+         BScalar q0 = 0.1, q1 = 0.1, q2 = 0.1;
+
+         BMatrix3 rz = arb::rotz(q0);
+         BMatrix3 rx = arb::rotx(q1);
+         BMatrix3 ry = arb::roty(q2);
+       
+         BMatrix3 ZXY = ry * rx * rz;   // Notice you apply Z first
+ @endcode
+ 
  
  @warning all angles in radians.
  @warning axis *must* be normalised.
@@ -55,7 +68,7 @@
 #endif
 
 #ifndef URDFTYPES_H
-#include "URDFTypes.h"  
+#include "URDFTypes.h"
 #endif
 
 
@@ -64,31 +77,31 @@ class BJoint
 
 public:
       
-    enum JType 
+    enum JType : short
     {
         UNDEFINED = 0,
         
         // emulated 2-6 DoF joint.
         // values here are important - do not change
-        J1DoF = 1, J2DoF = 2, J3DoF = 3, J4DoF = 4, J5DoF = 5, J6DoF = 6, 
+        J1DoF = 1, J2DoF = 2, J3DoF = 3, J4DoF = 4, J5DoF = 5, J6DoF = 6,
         
         Prismatic, // 1-DoF - sliding joint
 
         Revolute, RevoluteX, RevoluteY, RevoluteZ,  // 1-DoF - hinge joint
         
         // 3-DoF joint that uses Euler conventions (faster than emulated multi DoF joints).
-        EulerZYX,  EulerXYZ,  EulerYXZ,   EulerZXY,  
+        EulerZYX,  EulerXYZ,  EulerYXZ,   EulerZXY,
         
         // spherical or 'ball and socket' joint - allows arbitrary rotation about a specific point
         // 3-DoF joint using quaternions for joint positional and angular velocity variables
-        Spherical, 
+        Spherical,
         
         TransXYZ, // TranslationXYZ - linear translation (XYZ) 3-DoF joint
         
-        // 6-DoF joint for floating-base systems i.e a drone, or game vehicle  
-        // modeled internally by a TransXYZ and a Spherical joint 
+        // 6-DoF joint for floating-base systems i.e a drone, or game vehicle
+        // modeled internally by a TransXYZ and a Spherical joint
         // use this joint for first body added to model (see RBDA, section 4.1, page 66)
-        FloatBase, 
+        FloatBase,
         
         Fixed1,        // Fixed1 joint which causes the inertial properties to be merged with the parent body
         Fixed2,        // Fixed2 joint which adds a distinct child body (with inertia etc) to parent body
@@ -97,20 +110,20 @@ public:
         
         Planar,        // Planar joint (3-DOF: x,y translation and z rotation)
 
-        MAXJOINT    
+        MAXJOINT
     };
     
     BJoint( void )=default;
 
     BJoint( JType jtype );
     
-    /// only joint_type BRevolute or BPrismatic; joint_axis is axis of rotation or translation
+    /// Constructs joint_type BRevolute or BPrismatic only; joint_axis is axis of rotation or translation.
     BJoint( JType jtype, const BVector3 &jaxis);
     
-    /// constructs a 1-6 DoF joint with the given motion subspaces
-    BJoint( const BVector6 &axis_0 );
+    /// Constructs a 1-6 DoF joint with the given motion subspaces.
+    explicit BJoint( const BVector6 &axis_0 );
     
-    BJoint( const BVector6 &axis_0, 
+    BJoint( const BVector6 &axis_0,
             const BVector6 &axis_1 );
     
     BJoint( const BVector6 &axis_0,
@@ -148,68 +161,68 @@ public:
 
     /// number of degrees of freedom
     int
-    DoFCount( void ) const { return (int) m_axis.size(); }
+    DoFCount( void ) const { return (int) m_dof; }
     
-    JType 
+    JType
     jtype( void ) const { return m_jtype; }
     
     /// @brief Computes all variables for a joint model
     ///
     ///  By appropriate modification of this function all types of joints can be
-    ///  modeled. Calculate $\[X_lambda, X_J, S_i, v_J, c_J\]$ (see RBDA Section 4.4 for details)
+    ///  modeled. Calculate $\[X_lambda, X_J, S_i, v_J, c_J\]$ (see RBDA Section 4.4 for details).
     ///
-    /// @param[in] q        model joint state (position) 
-    /// @param[in] qdot     model joint velocity 
+    /// @param[in] q        model joint state (position)
+    /// @param[in] qdot     model joint velocity
     void
     jcalc( const std::vector<BScalar> &q, const std::vector<BScalar> &qdot );
     
-    /// assume this joint is 'closed' i.e. position and velocity, q and qdot are zero 
+    /// Assume this joint is 'closed' i.e. position and velocity, q and qdot are zero.
     void
     jcalc( void )
     {
-        const std::vector<BScalar> zero(std::max(m_qidx + 6, m_widx + 1), 0.0); 
+        const std::vector<BScalar> zero(std::max(m_qidx + 6, m_widx + 1), 0.0);
         jcalc(zero, zero);
     }
 
-    /// i-th spatial axis of the joint
+    /// The i-th spatial axis of the joint.
     const BVector6&
     axis( int i ) const { return m_axis[i]; }
 
-    /// spatial axes of the joint
+    /// Spatial axes of the joint.
     const std::vector<BVector6>&
     axis( void ) const { return m_axis; }
     
-    /// transform from the parent frame $\lambda(i)$ to joint frame $i$ where ${i}^X_{\lambda(i)} = X_J * X_T(i)$
-    const BTransform& 
+    /// Transform from the parent frame $\lambda(i)$ to joint frame $i$ where ${i}^X_{\lambda(i)} = X_J * X_T(i)$.
+    const BTransform&
     X_lambda( void ) const { return m_X_lambda; }
    
-    /// the action of the joint, typically a function of the joint's type and state (see RBDA, Table 4.1) 
-    const BTransform& 
-    X_J( void ) const { return m_X_J; } 
+    /// The action of the joint; typically a function of the joint's type and state (see RBDA, Table 4.1).
+    const BTransform&
+    X_J( void ) const { return m_X_J; }
     
-    /// transform from the parent frame $\lambda(i)$ to joint frame $i$ (see RBDA, Section 4.2, page 73) 
-    const BTransform& 
+    /// Transform from the parent frame $\lambda(i)$ to joint frame $i$ (see RBDA, Section 4.2, page 73).
+    const BTransform&
     X_T( void ) const { return m_X_T; }
     
-    BTransform& 
+    BTransform&
     X_T( void ) { return m_X_T; }
     
-    void 
+    void
     X_T( const BTransform &b )  { m_X_T = b; }
     
     
-    /// motion subspace $S$, depends on joint type, when DoF=1 S=BVector6, DoF=3 S=BMatrix63, DoF=6 S=BMatrix6 (see RBDA, Table 4.1)
-    const BMotionSpace& 
+    /// The motion subspace $S$ depends on joint type. When DoF=1 S=BVector6, DoF=3 S=BMatrix63, DoF=6 S=BMatrix6 (see RBDA, Table 4.1).
+    const BMotionSpace&
     S( void ) const { return m_S; }
 
 
-    /// joint spatial velocity $v_J$ (see RBDA, Section 4.4)
+    /// Joint spatial velocity $v_J$ (see RBDA, Section 4.4).
     const BVector6&
-    v_J( void ) const { return m_v_J; } 
+    v_J( void ) const { return m_v_J; }
     
-    /// joint spatial acceleration $c_J$ (see RBDA, Section 4.4)
+    /// Joint spatial acceleration $c_J$ (see RBDA, Section 4.4).
     const BVector6&
-    c_J( void ) const { return m_c_J; } 
+    c_J( void ) const { return m_c_J; }
     
 
     void
@@ -228,32 +241,32 @@ public:
     BQuat
     getQuat( const std::vector<BScalar> &q ) const;
     
-    void 
+    void
     setQuat( const BQuat &quat, std::vector<BScalar> &q ) const;
 
     
-    BJointParams& 
+    BJointParams&
     params( void ) { return m_params; }
     
-    const BJointParams& 
+    const BJointParams&
     params( void ) const { return m_params; }
     
     
-    bool 
+    bool
     operator==( const BJoint &v ) const { return (m_id == v.m_id); }
     
-    bool 
+    bool
     operator!=( const BJoint &v ) const { return (m_id != v.m_id); }
 
     
     friend std::ostream&
     operator<<( std::ostream &ostr, const BJoint &j );
     
-    friend std::istream& 
+    friend std::istream&
     operator>>( std::istream &istr, BJoint &j );
     
     
-    static std::string 
+    static std::string
     toString( JType jt );
     
     
@@ -273,29 +286,28 @@ private:
     void
     setMotionSpace( const BMatrix6 &m );
 
-    static bool 
+    static bool
     validate_spatial_axis( const BVector6 &axis );
     
     BJointId     m_id;
 
     int          m_qidx;
     int          m_widx;    // if joint is spherical - index of quaternion $w$ variable (at end of $q$-vector)
-    JType        m_jtype; 
-
+    JType        m_jtype;
+    short        m_dof;
   
-    BTransform m_X_lambda;  // ${i}^X_{\lambda(i)} = X_J X_T(i)$ (see RBDA, example 4.3) 
+    BTransform m_X_lambda;  // ${i}^X_{\lambda(i)} = X_J X_T(i)$ (see RBDA, example 4.3)
     BTransform m_X_J;       // action of the joint (see RBDA Section 4.4 and Table 4.1)
     BTransform m_X_T;       // transform from parent to joint frame origin - the joint's position (see RBDA, Section 4.2)
     
-    BVector6   m_v_J;       // joint state variables - spatial velocity (see RBDA, Section 4.4)   
-    BVector6   m_c_J;       // joint state variables - spatial acceleration (see RBDA, Section 4.4)  
+    BVector6   m_v_J;       // joint state variables - spatial velocity (see RBDA, Section 4.4)
+    BVector6   m_c_J;       // joint state variables - spatial acceleration (see RBDA, Section 4.4)
 
-    BJointParams m_params; // auxiliary URDF parameters not used by BModel or BDynamics
+    BJointParams m_params;  // auxiliary URDF parameters not used by BModel or BDynamics
    
-    BMotionSpace m_S;             // motion subspace of joint denoted $S$ (RBDA, and Table 4.1)    
+    BMotionSpace m_S;             // motion subspace of joint denoted $S$ (RBDA, and Table 4.1)
     std::vector<BVector6> m_axis; // spatial axes of the joint; 1 for each degree of freedom
 };
-
 
 
 inline std::ostream&
@@ -305,6 +317,7 @@ operator<<( std::ostream &ostr, const BJoint &j )
     ostr << j.m_qidx << ' ';
     ostr << j.m_widx << ' ';
     ostr << int(j.m_jtype) << '\n';
+    ostr << j.m_dof << ' ';
     
     ostr << j.m_X_lambda << '\n';
     ostr << j.m_X_J << '\n';
@@ -322,7 +335,7 @@ operator<<( std::ostream &ostr, const BJoint &j )
     return ostr;
 }
 
-inline std::istream& 
+inline std::istream&
 operator>>( std::istream &istr, BJoint &j )
 {
     istr >> j.m_id;
@@ -332,6 +345,8 @@ operator>>( std::istream &istr, BJoint &j )
     int jt;
     istr >> jt;
     j.m_jtype = BJoint::JType(jt);
+    
+    istr >> j.m_dof;
     
     istr >> j.m_X_lambda;
     istr >> j.m_X_J;
@@ -350,6 +365,7 @@ operator>>( std::istream &istr, BJoint &j )
 
 
 #endif
+
 
 
 

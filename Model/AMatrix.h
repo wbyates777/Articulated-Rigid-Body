@@ -29,8 +29,9 @@ class AMatrix
 {
 
 public:
+    
     AMatrix(void) : m_rows(0), m_cols(0), m_data() {}
-    AMatrix(int rows, int cols)  : m_rows(rows), m_cols(cols), m_data(rows * cols) {}
+    AMatrix(int rows, int cols) : m_rows(rows), m_cols(cols), m_data(rows * cols) {}
     AMatrix(int rows, int cols, const T& val) : m_rows(rows), m_cols(cols), m_data(rows * cols, val) {}
     ~AMatrix(void)=default;
     
@@ -112,19 +113,19 @@ private:
 
 namespace arb {
 
-  template <class T>
-  AMatrix<T> transpose( const AMatrix<T>& m ) 
-  {
-      AMatrix<T> retVal(m.cols(), m.rows());
-      for (int i = 0; i < m.rows(); ++i)
-      {
-          for (int j = 0; j < m.cols(); ++j)
-          {
-              retVal[j][i] = m[i][j];
-          }
-      }
-      return retVal;
-  }
+    template <class T>
+    AMatrix<T> transpose( const AMatrix<T>& m )
+    {
+        AMatrix<T> retVal(m.cols(), m.rows());
+        for (int i = 0; i < m.rows(); ++i)
+        {
+            for (int j = 0; j < m.cols(); ++j)
+            {
+                retVal[j][i] = m[i][j];
+            }
+        }
+        return retVal;
+    }
 
 }
 
@@ -134,11 +135,38 @@ operator*( const AMatrix<T> &m, const std::vector<T> &v )
 {
     assert(m.cols() == v.size());
 
-    std::vector<T> retVal(v.size(), T());
-    for ( int i = 0; i < v.size(); ++i )
-        for ( int j = 0; j < v.size(); ++j )
+    std::vector<T> retVal(m.rows(), T());
+    for ( int i = 0; i < m.rows(); ++i )
+        for ( int j = 0; j < m.cols(); ++j )
             retVal[i] += m[i][j] * v[j];
     return retVal;
+
+}
+
+template <class T>
+std::vector<T>
+operator+( const std::vector<T> &v, const std::vector<T> &u )
+{
+    assert(v.size() == u.size());
+
+    std::vector<T> retVal(v.size());
+    for ( int i = 0; i < v.size(); ++i )
+        retVal[i] = v[i] + u[i];
+    return retVal;
+
+}
+
+template <class T>
+std::vector<T>
+operator-( const std::vector<T> &v, const std::vector<T> &u )
+{
+    assert(v.size() == u.size());
+
+    std::vector<T> retVal(v.size());
+    for ( int i = 0; i < v.size(); ++i )
+        retVal[i] = v[i] - u[i];
+    return retVal;
+
 }
 
 

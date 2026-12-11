@@ -95,7 +95,7 @@ public:
     ~BDynamics( void )=default;
     
     
-    /// @brief Computes forward dynamics with the Articulated Body algorithm (ABA)
+    /// @brief Computes forward dynamics with the Articulated Body algorithm (ABA).
     ///
     /// This function computes the generalized accelerations $qddot$ from the given model $m$ and model state $qstate$.
     /// It does this by using the recursive Articulated Body Algorithm that runs
@@ -108,9 +108,9 @@ public:
     forward( BModel &m, BModelState &qstate, const BExtForce &f_ext = BExtForce() ); 
     
     
-    /// @brief Computes inverse dynamics with the recursive Newton-Euler algorithm (RNEA)
+    /// @brief Computes inverse dynamics with the recursive Newton-Euler algorithm (RNEA).
     ///
-    /// This function computes the generalized forces $\tau$ from the given model $m$ and model state $qstate$.
+    /// This function computes the generalized forces tau from the given model $m$ and model state $qstate$.
     /// 
     /// @param[in,out] m      rigid body model
     /// @param[in,out] qstate  state of the internal joints (positions, velocities, accelerations)
@@ -119,7 +119,7 @@ public:
     inverse( BModel &m, BModelState &qstate, const BExtForce &f_ext = BExtForce() ); 
     
 
-    /// @brief Computes the joint space inertia matrix by using the Composite Rigid Body Algorithm (CRBA)
+    /// @brief Computes the joint space inertia matrix by using the Composite Rigid Body Algorithm (CRBA).
     ///
     /// This function computes the joint space inertia matrix from a given model $m$ and
     /// the model state  $qstate$.
@@ -133,29 +133,32 @@ public:
     /// Before calling this function ensure that all other values
     /// have been set to zero.
     void 
-    crba( BModel &m, const BModelState &qstate, BMatrix &H, bool update_kinematics = true ); 
+    crba( BModel &m, const BModelState &qstate, BMatrix &H, bool update_kinematics = true );
     
+    /// Calculate kinetic energy using H (calls crba).
+    BScalar
+    kinetic_energy( BModel &model, const BModelState &qstate );
     
 private: 
 
-    void
-    block_3_1(BMatrix& H, int dof_index_i, int dof_index_j, const BVector3 &val) const
+    static void
+    block_3_1(BMatrix& H, int dof_index_i, int dof_index_j, const BVector3 &val) 
     {
         H[dof_index_i][dof_index_j]   = val[0];
         H[dof_index_i+1][dof_index_j] = val[1];
         H[dof_index_i+2][dof_index_j] = val[2];
     }
     
-    void
-    block_1_3(BMatrix& H, int dof_index_i, int dof_index_j, const BVector3 &val) const
+    static void
+    block_1_3(BMatrix& H, int dof_index_i, int dof_index_j, const BVector3 &val)
     {
         H[dof_index_i][dof_index_j]   = val[0];
         H[dof_index_i][dof_index_j+1] = val[1];
         H[dof_index_i][dof_index_j+2] = val[2];
     }
 
-    void
-    block_3_3(BMatrix& H, int dof_index_i, int dof_index_j, const BMatrix3 &val) const
+    static void
+    block_3_3(BMatrix& H, int dof_index_i, int dof_index_j, const BMatrix3 &val)
     {
         for ( int i = 0; i < 3; ++i )
             for ( int j = 0; j < 3; ++j )

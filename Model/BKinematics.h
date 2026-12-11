@@ -52,38 +52,38 @@ public:
     explicit BKinematics( int expected_dof ) { m_qdot_zero.reserve(expected_dof); }
     ~BKinematics( void )=default;
 
-    /// update model kinematics - calculates positions (X_base, pos, orient)
-    void 
+    /// Update model kinematics - calculates positions (X_base, pos, orient).
+    void
     updatePos( BModel &m, const BModelState &qstate );
 
-    /// update model kinematics - calculates velocities (v and c)
-    void 
+    /// Update model kinematics - calculates velocities (v and c).
+    void
     updateVel( BModel &m, const BModelState &qstate );
     
     
-    /// velocity at point
-    BVector6  
+    /// Velocity at point.
+    BVector6
     v( const BModel &m, BBodyId bid, const BVector3 &body_pos ) const;
     
-    /// acceleration at point 
+    /// Acceleration at point.
     BVector6
     a( const BModel &m, BBodyId bid, const BVector3 &body_pos ) const;
 
     
-    /// return base coordinates of body_pos where body_pos is expressed in body $bid$ coordinates 
-    BVector3 
+    /// Base coordinates of body_pos where body_pos is expressed in body coordinates.
+    BVector3
     toBasePos( const BModel &m, BBodyId bid, const BVector3 &body_pos = B_ZERO_3 ) const;
     
-    /// return body $bid$ coordinates of base_pos where base_pos is expressed in base/world coordinates 
-    BVector3  
+    /// Body coordinates of base_pos where base_pos is expressed in base/world coordinates.
+    BVector3
     toBodyPos( const BModel &m, BBodyId bid,  const BVector3 &base_pos ) const;
 
-    /// return orientation of body $bid$
-    BMatrix3 
+    /// Orientation of body $bid$.
+    BMatrix3
     orient( const BModel &m, BBodyId bid ) const;
 
     
-    /// @brief Computes a 6D Jacobian for a point on a body
+    /// @brief Computes a 6D Jacobian for a point on a body.
     ///
     /// Computes the 6D Jacobian G(q) that when multiplied with
     /// qdot gives a 6D vector that has the angular velocity as the

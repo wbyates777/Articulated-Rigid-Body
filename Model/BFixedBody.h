@@ -51,7 +51,7 @@ public:
     BBodyId
     getId( void ) const { return m_id; }
     
-    
+    /// The identifier of the movable body that this fixed body is attached to.
     BBodyId
     parentId( void ) const { return m_parentId; }
     
@@ -76,8 +76,8 @@ public:
     BBody 
     toBody( void ) const { return BBody(m_inertia); }
     
-    
-    const BTransform& 
+    /// Transformation from the parent body $\lambda(i)$ to the movable body that this fixed body is attached to.
+    const BTransform&
     parentTrans( void ) const { return m_parent; }
     
     void 
@@ -100,9 +100,9 @@ public:
 private: 
 
     BBodyId    m_id;
-    BBodyId    m_parentId;    // bid of the movable body that this fixed body is attached to.
+    BBodyId    m_parentId;    // bid of the movable body that this fixed body is attached to
     BInertia   m_inertia;
-    BTransform m_parent;      // the transformation from the parent body frame $\lambda(i)$ to body $i$ 
+    BTransform m_parent;      // transformation from the parent body $\lambda(i)$ to the movable body that this fixed body is attached to.
 
 };
 

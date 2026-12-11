@@ -19,16 +19,10 @@
  
  @brief Contains all body and joint information about an articulated rigid body model.
 
- This class contains all information required to perform the forward
- dynamics calculation. The variables in this class are also used for
- storage of temporary values. It is designed for use of the Articulated
- Rigid Body Algorithm (which is implemented in BDynamics::forward()) and
- follows the numbering as described in Featherstones book.
+ This class contains all information required to perform dynamic, kinematic or integration calculations.
 
- Please note that body 0 is the root body and the moving bodies start at
- index 1. This numbering scheme is very beneficial in terms of
- readability of the code as the resulting code is very similar to the
- pseudo-code in the RBDA book. The generalized variables q, qdot, qddot
+ Note that body 0 is the root body and the moving bodies start at
+ index 1. The generalized variables q, qdot, qddot
  and tau however start at 0 such that the first entry (e.g. q[0]) always
  specifies the value for the first moving body.
 
@@ -59,7 +53,7 @@ public:
     explicit BModel( int expected_dof = 3 );
     ~BModel( void )=default;
 
-    void 
+    void
     init( void );
     
     void 
@@ -80,8 +74,8 @@ public:
     const std::vector<BJoint>&
     joint( void ) const { return m_joint; }
     
-    /// the number of joints $N_J$
-    size_t 
+    /// The number of joints $N_J$.
+    size_t
     jointNum( void ) const { return m_joint.size(); } 
     
     BBody&
@@ -93,7 +87,7 @@ public:
     const std::vector<BBody>&
     body( void ) const { return m_body; }
     
-    /// the number of bodies $N_B$
+    /// The number of bodies $N_B$.
     size_t
     bodyNum( void ) const { return m_body.size(); }   
 
@@ -106,7 +100,7 @@ public:
     const std::vector<BFixedBody>&
     fixedBody( void ) const { return m_fixed; }  
     
-    /// @brief Connects a given body to the model
+    /// @brief Connects a given body to the model.
     ///
     /// Identifies the parent body to which the body is attached and
     /// set the transformation to the origin of the joint frame. 
@@ -128,43 +122,43 @@ public:
              const std::string &body_name = "" );    
 
     
-    /// set body inertia  
-    void 
+    /// Set body inertia.
+    void
     setBody( BBodyId bid, const BInertia &inertia );
 
-    /// set the joint frame transformtion, that is the position of the joint - second argument to BModel::addBody()
-    void 
+    /// Set the joint frame transformtion, that is the position of the joint - second argument to BModel::addBody().
+    void
     setJointFrame( BBodyId bid, const BTransform &transform );
     
-    /// joint frame transformtion, i.e. X_T, the second argument to BModel::addBody()
-    BTransform 
+    /// Joint frame transformtion, i.e. X_T, the second argument to BModel::addBody().
+    BTransform
     getJointFrame( BBodyId bid ) const;
     
-    /// total mass of body $bid$ and all children bodies (subtree)
+    /// Total mass of body $bid$ and all children bodies (subtree).
     BScalar
     mass( BBodyId bid ) const; 
     
-    /// centre of mass of body $bid$ and all children bodies (subtree)
-    BVector3 
+    /// Centre of mass of body $bid$ and all children bodies (subtree).
+    BVector3
     com( BBodyId bid ) const; 
     
-    /// inertia of body $bid$ and all children bodies (subtree)
-    BRBInertia 
+    /// Spatial inertia of body $bid$ and all children bodies (subtree).
+    BRBInertia
     I( BBodyId bid ) const;
     
-    /// size of the q vector.
-    int  
+    /// Size of the q vector.
+    int
     qsize( void ) const { return m_q_size; }
     
-    /// size of the qdot, qddot, and tau vectors.
-    int  
+    /// Size of the qdot, qddot, and tau vectors.
+    int
     qdotsize( void ) const { return m_qdot_size; }
     
-    /// total of degrees of freedom for these articulated bodies
-    int  
+    /// Total of degrees of freedom for these articulated bodies.
+    int
     DoFCount( void ) const { return m_dof_count; }
     
-    /// return thr joint id for this q-index
+    /// The joint identifier for this q-index.
     BJointId
     getJointId( int qidx ) const { return m_qindex[qidx]; }
     
@@ -174,7 +168,6 @@ public:
     void 
     gravity( const BVector3& g ) { m_gravity = g; }
     
-    /// Kinetic energy (see RBDA, eqn 2.67, page 35)
     BScalar
     kinetic_energy( void ) const;
     
@@ -187,14 +180,16 @@ public:
     BBodyId
     parentId( BBodyId bid )  const { return m_lambda[bid]; }
     
-    /// returns the id of the actual non-virtual parent body
-    BBodyId 
+    /// The identifier of the actual non-virtual parent body.
+    BBodyId
     getParentBodyId( BBodyId bid ) const;
     
     BBodyId 
     getBodyId( const std::string &body_name ) const;
 
-    std::string 
+
+    
+    std::string
     getBodyName( BBodyId bid ) const;
     
 
@@ -204,8 +199,8 @@ public:
     friend std::istream& 
     operator>>( std::istream &istr, BModel &m );
     
-    /// root body name @see URDFManager::toURDFModel()
-    static std::string ROOT(void) { return "ROOT"; } 
+    /// Root body name @see URDFManager::toURDFModel().
+    static std::string ROOT(void) { return "ROOT"; }
     
 private:
 
@@ -214,7 +209,7 @@ private:
                       const BTransform &joint_frame,
                       const BJoint &joint,
                       const BBody &body,
-                      const std::string &body_name = ""); 
+                      const std::string &body_name = "" ); 
     
     BBodyId
     addFixedJoint( BBodyId parent_id,
@@ -223,7 +218,6 @@ private:
                    const BBody &body,
                    const std::string &body_name = "" );   
 
-    
     BBodyId
     addFloatBaseJoint( BBodyId parent_id,
                        const BTransform &joint_frame,
@@ -253,7 +247,7 @@ private:
     std::vector<BJoint>     m_joint;
     std::vector<BBody>      m_body;
     std::vector<BFixedBody> m_fixed;  //  bodies attached via a Fixed1 joint
-
+    
     // human readable names for the bodies
     std::map<std::string, BBodyId> m_bodyNameMap;
 };

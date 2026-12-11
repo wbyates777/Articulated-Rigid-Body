@@ -77,7 +77,7 @@ public:
     }
  
 
-    /// spatial interia at body frame origin $I_i$ (see RBDA, Section 7.1) 
+    /// Spatial interia $I_i$ (see RBDA, Section 7.1).
     const BRBInertia&
     I( void ) const { return m_I; }
     
@@ -88,8 +88,8 @@ public:
     I( const BRBInertia &si ) { m_I = si; }
     
     
-    /// X transforms this frame to body frame; transform body inertia into this frame and add
-    void 
+    /// X transforms this frame to body frame; transform body inertia into this frame and add.
+    void
     join( const BTransform &X, const BBody &body )
     {
         if (body.I().mass() == 0.0 && body.I().Icom() == B_ZERO_3x3) 
@@ -98,8 +98,8 @@ public:
         m_I += X.applyTranspose(body.I()); 
     }
 
-    /// X transforms this frame to body frame; transform body inertia into this frame and subtract
-    void 
+    /// X transforms this frame to body frame; transform body inertia into this frame and subtract.
+    void
     separate( const BTransform &X, const BBody &body )
     {
         if (body.I().mass() == 0.0 && body.I().Icom() == B_ZERO_3x3) 
@@ -108,8 +108,8 @@ public:
         m_I -= X.applyTranspose(body.I()); 
     }
     
-    /// transformation from the base (world) frame to this body's coordinate frame
-    const BTransform& 
+    /// Transformation from the base (world) frame to this body's coordinate frame.
+    const BTransform&
     X_base( void ) const { return m_X_base; }
     
     BTransform& 
@@ -119,7 +119,7 @@ public:
     X_base( const BTransform &b )  { m_X_base = b; }
     
     
-    /// spatial velocity $v_i$ of body $B_i$ (see RBDA, Section 7.3, equation 7.34)
+    /// Spatial velocity $v_i$ of body $B_i$ (see RBDA, Section 7.3, equation 7.34).
     const BVector6&
     v( void ) const { return m_v; } 
 
@@ -130,7 +130,7 @@ public:
     v( const BVector6 &sv ) { m_v = sv; } 
     
     
-    /// spatial acceleration $a_i$ of body $B_i$ (see RBDA, Section 7.3, equation 7.31)
+    /// Spatial acceleration $a_i$ of body $B_i$ (see RBDA, Section 7.3, equation 7.31).
     const BVector6&
     a( void ) const { return m_a; } 
    
@@ -141,7 +141,7 @@ public:
     a( const BVector6 &sv ) { m_a = sv; } 
     
     
-    /// velocity-dependent spatial acceleration $c_i = c_J + v_i \cross v_J$ (see RBDA, Section 7.3, equation 7.35)
+    /// Velocity-dependent spatial acceleration $c_i = c_J + v_i \cross v_J$ (see RBDA, Section 7.3, equation 7.35).
     const BVector6&
     c( void ) const { return m_c; } 
    
@@ -151,13 +151,9 @@ public:
     void
     c( const BVector6 &sv ) { m_c = sv; } 
     
-    /// Kinetic energy (see RBDA, eqn 2.67, page 35)
+    /// Kinetic energy (see RBDA, eqn 2.67, page 35).
     BScalar
-    kinetic_energy( void ) const
-    {
-        return B_HALF * arb::dot(m_v, m_I * m_v);
-    }
-    
+    kinetic_energy( void ) const  { return B_HALF * arb::dot(m_v, m_I * m_v); }
     
     
     bool
@@ -172,10 +168,10 @@ public:
     
     
     bool 
-    operator==( const BBody &v ) const { return (m_id == v.m_id); }
+    operator==( const BBody &b ) const { return (m_id == b.m_id); }
     
     bool 
-    operator!=( const BBody &v ) const { return (m_id != v.m_id); }
+    operator!=( const BBody &b ) const { return (m_id != b.m_id); }
     
 
     friend std::ostream&
@@ -183,7 +179,8 @@ public:
     
     friend std::istream& 
     operator>>( std::istream &istr, BBody &b );
-    
+   
+  
 private:
 
     BVector6  m_v;    // spatial velocity of the body

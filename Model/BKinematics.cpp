@@ -126,7 +126,7 @@ BKinematics::toBasePos( const BModel &m, BBodyId bid,  const BVector3 &body_pos 
     }
     else
     {
-        // pos = m_body[bid].X_base().applyTranspose(body_pos);
+        //pos = m.body(bid).applyTranspose(body_pos);
         const BTransform &X_base = m.body(bid).X_base();
         pos = X_base.r() + X_base.E() * body_pos;
     }
@@ -151,12 +151,12 @@ BKinematics::toBodyPos( const BModel &m, BBodyId bid, const BVector3 &base_pos )
         const BMatrix3 &parent_rot = X_base.E();
         const BVector3 &parent_pos = X_base.r();
         
-        // pos = (X_base * X_parent).apply(base_pos);
+       //  pos = (X_base * X_parent).apply(base_pos);
         pos = (fixed_rot  * (-fixed_pos - parent_rot * (parent_pos - base_pos)));
     }
     else
     {
-        //pos = m_body[bid].X_base().apply(base_pos);
+       // pos = m.body(bid).X_base().apply(base_pos);
         const BTransform &X_base = m.body(bid).X_base();
         pos = arb::transpose(X_base.E()) * (base_pos - X_base.r());
     }

@@ -15,8 +15,8 @@ add_library(Model
     OBJECT
         BJoint.cpp
         BModel.cpp
-        BKinematics.cpp
         BIntegrator.cpp
+        BKinematics.cpp
         BDynamics.cpp
 )
 

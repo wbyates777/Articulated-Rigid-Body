@@ -112,6 +112,7 @@ BDynamics::BDynamics( int expected_dof ): m_dof1_U(),
 }
 
 
+
 // compute qddot -- accelerations
 void  
 BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // f_ext is f^x_i
@@ -169,7 +170,7 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
         // set spatial transform X_base in this body 
         if (lambda != 0)
         {
-            body.X_base( X_lambda * m.body(lambda).X_base() );
+            body.X_base( X_lambda * m.body(lambda).X_base());
             body.v() += X_lambda * m.body(lambda).v();
         }
         else 
@@ -193,8 +194,8 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
     // second  pass (leaves to root) to calculate  articulated intertia of bodies   
     // 'm_IA' and the spatial bias force 'm_pA' using intermediate results U_i, D_i, and u_i
     // see RBDA, Section 7.3, equations 7.43, 7.44, 7.45, 7.47, 7.48
-    
-    for (int i = N_B - 1; i > 0; --i) 
+    //std::cout << m_IA << std::endl;
+    for (int i = N_B - 1; i > 0; --i)
     {
         const BBody &body = m.body(i);
         const BJoint &joint = m.joint(i);
@@ -209,7 +210,7 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
         {
             if (lambda != 0) 
             {
-                m_IA[lambda] += X_lambda.applyTranspose(m_IA[i]); 
+                m_IA[lambda] += X_lambda.applyTranspose(m_IA[i]);
                 m_pA[lambda] += X_lambda.applyTranspose(m_pA[i]);
             }
         }
@@ -225,9 +226,10 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
             if (lambda != 0) 
             {
                 BScalar Dinv = 1.0 / m_dof1_d[i];
-                BABInertia Ia = m_IA[i] - BABInertia(m_dof1_U[i], (m_dof1_U[i] * Dinv)); 
-                m_IA[lambda] += X_lambda.applyTranspose(Ia); 
-                BVector6 pa(m_pA[i] + (Ia * body.c()) + (m_dof1_U[i] * (m_dof1_u[i] * Dinv))); 
+                const BABInertia Ia = m_IA[i] - BABInertia(m_dof1_U[i], (m_dof1_U[i] * Dinv));
+                m_IA[lambda] += X_lambda.applyTranspose(Ia);
+   
+                const BVector6 pa(m_pA[i] + (Ia * body.c()) + (m_dof1_U[i] * (m_dof1_u[i] * Dinv)));
                 m_pA[lambda] += X_lambda.applyTranspose(pa);
             }
         } 
@@ -244,9 +246,9 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
             if (lambda != 0) 
             {
                 const BMatrix63 UDinv_tmp(m_dof3_U[i] * m_dof3_Dinv[i]);
-                //const BABInertia Ia = m_IA[i] - BABInertia(UDinv_tmp * arb::transpose(m_dof3_U[i])); 
-                const BABInertia Ia = m_IA[i] - BABInertia(m_dof3_U[i], m_dof3_Dinv[i]); 
-                m_IA[lambda] += X_lambda.applyTranspose(Ia); 
+                const BABInertia Ia = m_IA[i] - BABInertia(m_dof3_U[i], m_dof3_Dinv[i]);
+                m_IA[lambda] += X_lambda.applyTranspose(Ia);
+                
                 const BVector6 pa(m_pA[i] + Ia * body.c() + UDinv_tmp * m_dof3_u[i]);
                 m_pA[lambda] += X_lambda.applyTranspose(pa);
             }
@@ -293,7 +295,7 @@ BDynamics::forward( BModel &m, BModelState &qstate, const BExtForce &f_ext ) // 
             const BMatrix63 S(joint.S());
             
             body.a() += S * acc;
-        } 
+        }
     }
 }
 
@@ -302,7 +304,7 @@ void // compute tau -- forces
 BDynamics::inverse( BModel &m, BModelState &qstate, const BExtForce &f_ext)  // f_ext is f^x_i
 // Computes inverse dynamics with the recursive Newton-Euler algorithm (RNEA)
 // The reverse calculation, that computes the joint forces that achieve a specified arm position, 
-// see RBDA, Table 5.1
+// see RBDA, Table 5.1.
 {
     const std::vector<BScalar> &q     = qstate.q();     // pos
     const std::vector<BScalar> &qdot  = qstate.qdot();  // vel 
@@ -339,7 +341,7 @@ BDynamics::inverse( BModel &m, BModelState &qstate, const BExtForce &f_ext)  // 
         
         body.a() = (X_lambda * m.body(lambda).a());
         body.v() = (X_lambda * m.body(lambda).v()) + joint.v_J();
-
+        
         body.c() = joint.c_J() + arb::crossm(body.v(), joint.v_J());
         
         if (dofCount == 1) 
@@ -397,8 +399,7 @@ BDynamics::inverse( BModel &m, BModelState &qstate, const BExtForce &f_ext)  // 
         else if (dofCount == 3) 
         {
             const BMatrix63 S(joint.S());
-            //const BVector3 res = arb::transpose(S) * m_f[i];
-            const BVector3 res = S.top() * m_f[i].ang() + S.bot() * m_f[i].lin();
+            const BVector3 res = arb::transpose(S) * m_f[i];
         
             tau[qidx]     = res[0];
             tau[qidx + 1] = res[1];
@@ -412,120 +413,139 @@ BDynamics::inverse( BModel &m, BModelState &qstate, const BExtForce &f_ext)  // 
     }
 }
 
-void 
-BDynamics::crba( BModel &m, const BModelState &qstate, BMatrix &H, bool update_kinematics ) 
+void
+BDynamics::crba( BModel &m, const BModelState &qstate, BMatrix &H, bool update_kinematics )
 // Composite-Rigid-Body Algorithm, RBDA, Section 6.2, page 104
 // Given an empty (zeroed) H matrix, fill in the elements of the 'joint space inertia matrix'
-{    
+{
     const int N_B = (int) m.bodyNum();
     m_Ic.resize(N_B);
     m_Ic[0] = B_ZERO_RBI;
-
-    if (update_kinematics) 
+    
+    if (update_kinematics)
     {
-        m_qdot_zero.resize(qstate.qdot().size(), 0.0);
-        for (int i = 1; i < N_B; ++i) 
+        m_qdot_zero.resize(qstate.q().size(), 0.0);
+        for (int i = 1; i < N_B; ++i)
         {
-            m.joint(i).jcalc(qstate.q(), m_qdot_zero);
+            m.joint(i).jcalc(qstate.q(), m_qdot_zero); // 32%
             m_Ic[i] =  m.body(i).I();
         }
     }
     else
     {
-        for (int i = 1; i < N_B; ++i) 
+        for (int i = 1; i < N_B; ++i)
         {
             m_Ic[i] =  m.body(i).I();
         }
     }
     
     // fill in the joint space inertia matrix
-    for (int i = N_B - 1; i > 0; --i) 
+    for (int i = N_B - 1; i > 0; --i)
     {
         const BJoint &joint_i = m.joint(i);
         
-        int lambda       = m.parentId(i); 
+        int lambda       = m.parentId(i);
         int dof_index_i  = joint_i.qindex();
-        int dofCount     = joint_i.DoFCount();  
+        int dofCount     = joint_i.DoFCount();
         
-        const BTransform& X_lambda = joint_i.X_lambda(); 
+        const BTransform& X_lambda = joint_i.X_lambda();
         
-        if (lambda != 0) 
+        if (lambda != 0)
         {
             // sum all children (composite) inertias
-            m_Ic[lambda] += X_lambda.applyTranspose(m_Ic[i]);
+            m_Ic[lambda] += X_lambda.applyTranspose(m_Ic[i]); // 29%
         }
         
-        if (dofCount == 1) 
+        if (dofCount == 1)
         {
             const BVector6 S(joint_i.S());
             BVector6 F = m_Ic[i] * S;
-            
             H[dof_index_i][dof_index_i] = arb::dot(S, F);
             
             int j = i;
 
-            while (m.parentId(j) != 0) 
+            while (m.parentId(j) != 0)
             {
-                F = m.joint(j).X_lambda().applyTranspose(F); 
+                F = m.joint(j).X_lambda().applyTranspose(F); // 9.6%
                 j = m.parentId(j);
                 const BJoint &joint_j = m.joint(j);
                 
                 int dof_index_j = joint_j.qindex();
                 
-                if (joint_j.DoFCount() == 1) 
+                if (joint_j.DoFCount() == 1)
                 {
                     const BVector6 S_j(joint_j.S());
-                    
                     H[dof_index_i][dof_index_j] = H[dof_index_j][dof_index_i] = arb::dot(F, S_j);
-                } 
-                else if (joint_j.DoFCount() == 3) 
+                }
+                else if (joint_j.DoFCount() == 3)
                 {
                     const BMatrix63 S_j(joint_j.S());
-                    //const BVector3 val =  arb::transpose(S_j) * F;
-                    const BVector3 val = S_j.top() * F.ang() + S_j.bot() * F.lin();
-                    
+                    const BVector3 val =  arb::transpose(S_j) * F;
                     block_1_3(H, dof_index_i, dof_index_j, val);
                     block_3_1(H, dof_index_j, dof_index_i, val); // transpose not needed here
                 }
             }
-        } 
-        else if (dofCount == 3) 
+        }
+        else if (dofCount == 3)
         {
             const BMatrix63 S(joint_i.S());
             BMatrix63 F = m_Ic[i] * S;
           
-            block_3_3(H, dof_index_i, dof_index_i, arb::transpose(S) * F);
+            BMatrix3 val = arb::transpose(S) * F;
+            block_3_3(H, dof_index_i, dof_index_i, val);
             
             int j = i;
             
-            while (m.parentId(j) != 0) 
+            while (m.parentId(j) != 0)
             {
-                F = m.joint(j).X_lambda().applyTranspose(F); 
+                F = m.joint(j).X_lambda().applyTranspose(F);
                 j = m.parentId(j);
                 const BJoint &joint_j = m.joint(j);
                 
                 int dof_index_j = joint_j.qindex();
                 
-                if (joint_j.DoFCount() == 1) 
+                if (joint_j.DoFCount() == 1)
                 {
                     const BVector6 S_j(joint_j.S());
-                    //const BVector3 val = arb::transpose(F) * S_j;
-                    const BVector3 val = F.top() * S_j.ang() + F.bot() * S_j.lin();
-                    
+                    const BVector3 val = arb::transpose(F) * S_j;
+                   
                     block_3_1(H, dof_index_i, dof_index_j, val);
                     block_1_3(H, dof_index_j, dof_index_i, val);
-                } 
-                else if (joint_j.DoFCount() == 3) 
+                }
+                else if (joint_j.DoFCount() == 3)
                 {
                     const BMatrix63 S_j(joint_j.S());
                     const BMatrix3 val = arb::transpose(F) * S_j;
-
+     
                     block_3_3(H, dof_index_i, dof_index_j, val);
                     block_3_3(H, dof_index_j, dof_index_i, arb::transpose(val));
                 }
             }
-        } 
+        }
     }
 }
 
+
+
+BScalar
+BDynamics::kinetic_energy( BModel &model, const BModelState &qstate )
+{
+    int dof = model.DoFCount();
+    BMatrix H(dof, dof, 0.0);
+    
+    crba(model, qstate, H, true);
+    
+    BScalar KE = 0.0;
+    const std::vector<BScalar> &qdot = qstate.qdot();
+    for (int i = 0; i < dof; ++i)
+    {
+        BScalar row_dot_v = 0.0;
+        for (int j = 0; j < dof; ++j)
+            row_dot_v += H[i][j] * qdot[j];
+        
+        KE += B_HALF * qdot[i] * row_dot_v;
+    }
+    
+    return KE;
+}
 

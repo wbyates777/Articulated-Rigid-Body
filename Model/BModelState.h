@@ -12,10 +12,9 @@
  
  ---
  
- @brief Holds the state of every joint in a model as vectors of scalars.
+ @brief Holds the state of every joint in an articulated model as vectors of scalars.
 
  The model state is:
- 
   -   std::vector<BScalar>  m_q;     // positions
   -   std::vector<BScalar>  m_qdot;  // velocities
   -   std::vector<BScalar>  m_qddot; // accelerations
@@ -23,7 +22,7 @@
 
  The q, qdot, qddot, tau notation is taken from Featherstone's RBDA.
 
-@note initialising q to zero is safe because glm::mat3_cast(glm::quat(0,0,0,0)) is equal to B_IDENTITY_3x3
+@note initialising q to zero is safe because glm::mat3_cast(glm::quat(0,0,0,0)) returns a B_IDENTITY_3x3
 @note initialising q to one is not safe as glm::mat3_cast(glm::quat(1,1,1,1)) is not normalized and therefore not a rotation
  
 */

@@ -32,7 +32,7 @@
 #include <iostream>
 
 //
-// Single body - assume usser does own limit checks
+// Single body - assume user does own limit checks
 //
 
 void
@@ -149,7 +149,7 @@ BIntegrator::updatePos( const BJoint &joint, BModelState &qstate, double dt ) co
             
             // update
             BQuat orient = joint.getQuat(q);
-            orient = orient * glm::quat_cast(arb::exp(-omega * BScalar(dt))); // body coordinates
+            orient = orient * glm::quat_cast(arb::exp(omega * BScalar(dt))); // body coordinates
             orient = arb::normalize(orient);
             joint.setQuat(orient, q);
             
