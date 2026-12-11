@@ -73,8 +73,8 @@ BContactManager::BContactManager( int N ) : m_iters(30),
                                             m_mu(1.0), 
                                             m_baumgarte(0.25), 
                                             m_slop(0.003),           // Baumgarte - 3mm to allow stacking objects some 'space'
-                                            m_max_dist(0.01),        // manifold refresh - 1cm
-                                            m_max_tan_dist2(20.0),   // manifold refresh
+                                            m_max_dist(0.005),        // manifold refresh - 5mm
+                                            m_max_tan_dist2(0.1),   // manifold refresh
                                             m_threshold2(0.000025),  // manifold addPoint - 5mm  // 0.000025
                                             m_detector(),
                                             m_active(), 
@@ -140,10 +140,10 @@ BContactManager::computeBasis(const BVector3 &n, BVector3 &b1, BVector3 &b2) con
 // the tangents remain geometrically consistent as the normal changes/body rotates
 { 
     //const BScalar sign = std::copysign(one, n.z); // does not work with autodiff
-    const BScalar sign = (n.z >= 0.0) ? 1.0 : -1.0;
-    const BScalar a = -1.0 / (sign + n.z);
+    const BScalar sign = (n.z >= 0.0) ? B_ONE : -B_ONE;
+    const BScalar a = -B_ONE / (sign + n.z);
     const BScalar b = n.x * n.y * a;
-    b1 = BVector3(1.0 + sign * n.x * n.x * a,  sign * b,  -sign * n.x);
+    b1 = BVector3(B_ONE + sign * n.x * n.x * a,  sign * b,  -sign * n.x);
     b2 = BVector3(b, sign + n.y * n.y * a, -n.y);
 }
 
@@ -153,7 +153,7 @@ BContactManager::prepare( BScalar dt )
 // employs Baumgarte Stabilization Technique (BST) 
 {
     const BScalar beta = (m_baumgarte / dt);
-
+    
     for (BManifold &m : m_active)
     {
         m.refresh(m_max_dist, m_max_tan_dist2); // remove broken/stale points
@@ -191,8 +191,8 @@ BContactManager::prepare( BScalar dt )
             // this is the total velocity change we want to achieve (see numerator of eqn 11.65)
             //c.velBias = arb::max((-restitution * relvel), baumgarte_bias);
             c.velBias = (-restitution * relvel) + baumgarte_bias;
-            
 
+            
             // Coulomb friction, RBDA, page 233
             if (m_frictionOn) 
             {
