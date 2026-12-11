@@ -175,8 +175,8 @@ struct URDFModel
 
 struct BBodyParams
 {
-    URDFVisual visual;
-    URDFCollision collider;
+    std::vector<URDFVisual> visuals;
+    std::vector<URDFCollision> colliders;
 };
 
 std::ostream&

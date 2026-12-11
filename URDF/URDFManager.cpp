@@ -64,8 +64,8 @@ URDFManager::toURDFLink( const BBody &body ) const
 
     URDFLink link;
     
-    link.visuals.push_back( body.params().visual ); 
-    link.collisions.push_back( body.params().collider ); 
+    link.visuals.insert( link.visuals.end(), body.params().visuals.begin(), body.params().visuals.end() );
+    link.collisions.insert( link.collisions.end(), body.params().colliders.begin(), body.params().colliders.end() );
     link.inertial = I;
     
     return link;
@@ -309,10 +309,10 @@ URDFManager::toBBody( const URDFLink &link ) const
     BBody body( toBInertia(link.inertial) );
     
     if (!link.visuals.empty())
-        body.params().visual = link.visuals[0]; 
+        body.params().visuals = link.visuals;
     
     if (!link.collisions.empty())
-        body.params().collider = link.collisions[0]; 
+        body.params().colliders = link.collisions;
     
     return body;
 }
@@ -326,12 +326,12 @@ URDFManager::toBJoint( const URDFJoint &joint ) const
     
     if (joint.type == URDFJointType::Revolute || joint.type == URDFJointType::Continuous) 
     {
-        retVal = BJoint(mytype, joint.axis);
-    } 
+        retVal = BJoint(mytype, glm::normalize(joint.axis));
+    }
     else if (joint.type == URDFJointType::Prismatic) 
     {
-        retVal = BJoint(mytype, joint.axis);
-    } 
+        retVal = BJoint(mytype, glm::normalize(joint.axis));
+    }
     else if (joint.type == URDFJointType::Fixed) 
     {
         retVal = BJoint(BJoint::Fixed1); // we use compressing fixed joint type

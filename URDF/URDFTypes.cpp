@@ -73,7 +73,11 @@ toURDFJointType(const std::string &type)
 //
 
 
-// we want to keep this class decoupled from the spatial algebra implemenation
+// we wanted to keep this class decoupled from the spatial algebra implemenation
+
+//#ifndef BSTREAM_H
+//#include "BStream.h"
+//#endif
 
 template<typename T> inline std::ostream&
 operator<<( std::ostream &ostr, const  glm::vec<3,T> &v )
@@ -106,21 +110,55 @@ operator>>( std::istream &istr, glm::vec<4,T> &v )
     return istr;
 }
 
+
 template<typename T> inline std::ostream&
 operator<<( std::ostream &ostr, const glm::mat<3,3,T> &m )
 {
-    ostr << m[0][0] << ' ' << m[0][1] << ' ' << m[0][2] << '\n'
-         << m[1][0] << ' ' << m[1][1] << ' ' << m[1][2] << '\n'
-         << m[2][0] << ' ' << m[2][1] << ' ' << m[2][2] << '\n';
+    ostr << m[0][0] << ' ' << m[1][0] << ' ' << m[2][0] << '\n'
+         << m[0][1] << ' ' << m[1][1] << ' ' << m[2][1] << '\n'
+         << m[0][2] << ' ' << m[1][2] << ' ' << m[2][2] << '\n';
+    
     return ostr;
 }
 
 template<typename T> inline std::istream&
 operator>>( std::istream &istr, glm::mat<3,3,T> &m )
 {
-    istr >> m[0][0] >> m[0][1] >> m[0][2] 
-         >> m[1][0] >> m[1][1] >> m[1][2]
-         >> m[2][0] >> m[2][1] >> m[2][2];
+    istr >> m[0][0] >> m[1][0] >> m[2][0]
+         >> m[0][1] >> m[1][1] >> m[2][1]
+         >> m[0][2] >> m[1][2] >> m[2][2];
+    return istr;
+}
+
+
+template <typename T>
+std::ostream&
+operator<<( std::ostream &ostr, const std::vector<T> &v )
+{
+    ostr << int(v.size()) << '\n';
+    
+    int count = 0;
+    for (auto  i = v.begin(); i != v.end(); ++i)
+    {
+        ostr << *i << ((++count % 20) ? ' ' : '\n');
+    }
+    
+    return ostr;
+}
+
+template <typename T>
+std::istream&
+operator>>( std::istream &istr, std::vector<T> &v )
+{
+    int len = 0;
+    istr >> len;
+    v.resize(len);
+    
+    for (auto i = v.begin(); i != v.end(); ++i)
+    {
+        istr >> *i;
+    }
+    
     return istr;
 }
 
@@ -261,14 +299,14 @@ operator>>( std::istream &istr, URDFDynamics &dynamics )
 std::ostream&
 operator<<( std::ostream &ostr, const BBodyParams &bp )
 {
-    ostr << bp.visual << '\n' << bp.collider << '\n';
+    ostr << bp.visuals << '\n' << bp.colliders << '\n';
     return ostr;
 }
 
 std::istream& 
 operator>>( std::istream &istr, BBodyParams &bp )
 {
-    istr >> bp.visual >> bp.collider;
+    istr >> bp.visuals >> bp.colliders;
     return istr;
 }
 
