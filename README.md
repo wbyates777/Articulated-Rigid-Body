@@ -9,7 +9,7 @@
 # <img width="80" height="80" alt="icon" src="https://github.com/user-attachments/assets/7e7f598c-a0b1-47de-a18c-6572527ed229" />  Articulated Rigid Body (ARB) 
 
 
-**Compact C++ articulated rigid body simulation library implementing:**
+**Compact C++ articulated rigid body dynamics library for GLM implementing:**
 
 * Articulated-body algorithm (ABA) - $O(N_B)$ forward dynamics for kinematic trees.
 * Composite Rigid-Body Algorithm (CRBA) - $O(N_B^2)$ joint-space inertia matrix $M(q)$ for kinematic trees.
@@ -22,7 +22,7 @@
   
 **End-to-end automatic differentiation** enables derivatives  to propagate through the physics pipeline supporting  system identification, gradient based optimisation, and machine learning applications.
 
-Dependencies: STL, glm, libccd, TinyXML2, autodiff (openGJK optional).
+Dependencies: STL, GLM, libccd, TinyXML2, autodiff (openGJK optional).
 
 ![Platform](https://img.shields.io/badge/platform-Linux%20%7C%20macOS%20%7C%20Windows-%230F79AA?style=for-the-badge&labelColor=%23131519)
 ---
@@ -38,7 +38,7 @@ https://youtu.be/mSGq3sTns7I
 
 https://youtu.be/N8p0sYgtOSg
 
-**Rigid body simulation using collision detection and impulse resolution:**
+**Rigid body simulation - using collision detection and impulse resolution:**
 
 https://youtu.be/g1jMEpu1sl8
 
@@ -103,7 +103,7 @@ Automatic differentiation is provided by the header-only autodiff library. The s
  by employing the physical concept of spatial impulse.  
 
  
-This code is written in C++23 and depends primarily on STL and the header-only glm. 
+This code is written in C++23 and depends primarily on STL and the header-only GLM. 
 The header-only autodiff library is required for automatic differentiability, and 
  the openGJK or libccd library for collision detection. The TinyXML2 library is also included to handle URDF files.
 
@@ -124,23 +124,23 @@ The header-only autodiff library is required for automatic differentiability, an
 
  RBDL, RBDyn, and Pinocchio employ the Eigen3 linear algebra library. Eigen3 supports all matrix sizes, from small 
  fixed-size matrices to arbitrarily large dense matrices, and even sparse matrices.
- This code does not depend on Eigen3, and instead relies on the light-weight, header-only glm library. 
- glm (OpenGL Mathematics) is  based on the OpenGL Shading Language (GLSL) specifications, and
+ This code does not depend on Eigen3, and instead relies on the light-weight, header-only GLM library. 
+ GLM (OpenGL Mathematics) is  based on the OpenGL Shading Language (GLSL) specifications, and
  provides a highly optimised implementation of 3D linear algebra primitives. 
  
- The spatial algebra implementation (though not the algorithms) is also header-only, and depends solely on STL and the 3D glm types: 
+ The spatial algebra implementation (though not the algorithms) is also header-only, and depends solely on STL and the 3D GLM types: 
  ```
  glm::vec3, glm::mat3, glm::quat,
  ``` 
- and the glm functions:
+ and the GLM functions:
  ```
  glm::cross(u,v), glm::dot(u,v), glm::outerProduct(u,v), glm::transpose(m), glm::inverse(m), glm::mat3_cast(q).
  ```
 
  Given the small number of 3D functions and types employed, it is straightforward to convert back to Eigen3 (although see 
- the note on Eigen3's and glm's row-major, column-major differences), or 
- replace glm with a high(er)-performance alternative, such as a custom std::simd 
- linear algebra library. The design goal here is to appropriate glm's clean and intuitive  syntax,
+ the note on Eigen3's and GLM's row-major, column-major differences), or 
+ replace GLM with a high(er)-performance alternative, such as a custom std::simd 
+ linear algebra library. The design goal here is to appropriate GLM's clean and intuitive  syntax,
  while remaining (mostly) agnostic about the underlying implementation.
 
  In order to implement automatic differentiation it is sufficient to #include "BAutodiff.h" in the BSpatialTypes.h file.
@@ -152,7 +152,7 @@ The header-only autodiff library is required for automatic differentiability, an
 The collision detection component depends on two external libraries _libccd_ and _openGJK_ (see below).
 Libccd is a C library that implements a variant 
 of the Gilbert–Johnson–Keerthi algorithm and the Expanded Polytope Algorithm (EPA). OpenGJK is a more modern and efficient C++ implementation of GJK/EPA. 
-The OpenGJK used here has been rewritten to use glm types in order to 
+The OpenGJK used here has been rewritten to use GLM types in order to 
 support  autodiff types, and  automatic  differentiation.
 
  The URDFManager class embeds TinyXML2 (see below). TinyXML2 is a simple, small, and efficient open-source C++ XML parser that can be easily integrated into other programs. It is a rewrite of the original TinyXML, designed to be more memory-efficient, use fewer allocations, and run faster. As TinyXML2 consists of only two files, for simplicity these are included in this codebase.
@@ -217,7 +217,7 @@ ARB has been tested against standard industrial robot models including:
   
 </details>
 
-The file BSpatialChecks.cpp includes **90** consistency checks, tested on random examples, that verify basic analytical relationships and identities. These checks cover spatial transforms, cross products and inertia operations, ensuring algebraic self-consistency.
+The file BSpatialChecks.cpp includes **123** consistency checks, tested on random examples, that verify basic analytical relationships and identities. These checks cover spatial transforms, cross products and inertia operations, ensuring algebraic self-consistency.
  For example, in Lie group theory, for any given transform $X$ and twist $u$, the _Adjoint Identity_
  
          exp(Adjoint(X) * u) == X * exp(u) * X^{-1}  
@@ -308,7 +308,7 @@ The  table below shows a comparison of the execution times in milliseconds betwe
 The results show that ARB consistently outperforms RBDL for ABA across all tested degrees of freedom (DoF). This improvement in performance is attributable to the articulated inertia class BABInertia (which RBDL currently lacks). However 
 for CRBA and RNEA, ARB  is generally slower. 
 Despite ARB's lightweight footprint, when intrinsics (SIMD) is enabled, it achieves results approaching those  of a heavily vectorized (Eigen3) and highly optimised industry standard - RBDL. 
-Having established these benchmark timings future development cycles will focus on closing the remaining  performance gap.
+Having established these benchmark timings future development cycles will focus on closing the remaining  performance gap (see for example Featherstone, Appendix A5).
 
 
  ## Build Instructions
@@ -318,11 +318,11 @@ On a platform that supports CMake you can use the CMakeLists.txt file included i
 
   ```mkdir build ; cd build ; cmake .. ; make -j6 ```
  
-CMake will take care of installing the glm and autodiff libraries, and building the executable 'dynamics_test'. 
+CMake will take care of installing the GLM and autodiff libraries, and building the executable 'dynamics_test'. 
 If you are not using CMake these libraries can be downloaded directly from github (see links below).
 
 The minimum compiler requirement is now C++23. This is due to the improved constexpr handling in C++23 which improve performance. If you do not use GLM_FORCE_INTRINSICS you can use C++20.
-If you remove (some) constexpr definitions, then the code will compile with GLM_FORCE_INTRINSICS under C++20, and 'almost' compile under C++17. glm and autodiff are both C++17 compliant.  See the source for details on the remaining minor C++17 changes (i.e replace std::format with std::snprintf). 
+If you remove (some) constexpr definitions, then the code will compile with GLM_FORCE_INTRINSICS under C++20, and 'almost' compile under C++17. GLM and autodiff are both C++17 compliant.  See the source for details on the remaining minor C++17 changes (i.e replace std::format with std::snprintf). 
 
 ### Integrating via CMake
 
@@ -363,7 +363,7 @@ to generate the HTML documentaion locally in ./Docs.
  
 ### Dependencies
    
- glm       - https://github.com/g-truc/glm
+ GLM       - https://github.com/g-truc/glm
  
  autodiff  - https://github.com/autodiff/autodiff
  
