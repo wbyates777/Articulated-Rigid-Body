@@ -58,8 +58,8 @@
 
 URDFManager urdf;
 // your path here....
-std::string path = "/Users/bill/Projects/src/Graphics/Github/Reference/FeatherstoneRowMajor/Featherstone/URDF/Examples/";
-//std::string path = "../URDF/Examples/";
+//std::string path = "/Users/bill/Projects/src/Graphics/Github/Reference/FeatherstoneRowMajor/Featherstone/URDF/Examples/";
+std::string path = "../URDF/Examples/";
 
 #ifndef BRESULTANALYSIS_H
 #include "BResultAnalysis.h"
