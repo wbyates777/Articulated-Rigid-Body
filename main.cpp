@@ -23,8 +23,8 @@
 #include "BSpatialAlgebra.h"
 #endif
 
-#ifndef BSPATIALRANDOM_H
-#include "BSpatialRandom.h"
+#ifndef BCHECKS_H
+#include "BChecks.h"
 #endif
 
 #ifndef BDYNAMICS_H
@@ -58,8 +58,8 @@
 
 URDFManager urdf;
 // your path here....
-//std::string path = "/Users/bill/Projects/src/Graphics/ARB/ARB/URDF/Examples/";
-std::string path = "../URDF/Examples/";
+std::string path = "/Users/bill/Projects/src/Graphics/Github/Reference/FeatherstoneRowMajor/Featherstone/URDF/Examples/";
+//std::string path = "../URDF/Examples/";
 
 #ifndef BRESULTANALYSIS_H
 #include "BResultAnalysis.h"
@@ -96,10 +96,12 @@ rdbl_model(void)
     BBody body_a = BBody(BInertia(1.0, BVector3(0.5, 0.0, 0.0), BVector3(1.0, 1.0, 1.0)));
     BJoint joint_a = BJoint(BJoint::Revolute, BVector3(0.0, 0.0, 1.0));
     
-     body_a.params().visual.geometry.type = URDFGeometryType::Mesh;
-     body_a.params().visual.geometry.filename = "base.obj";
-     body_a.params().visual.material.texture = "red.jpg";
-     body_a.params().visual.material.name = "fred";
+    URDFVisual visual;
+    visual.geometry.type = URDFGeometryType::Mesh;
+    visual.geometry.filename = "base.obj";
+    visual.material.texture = "red.jpg";
+    visual.material.name = "fred";
+    body_a.params().visuals.push_back(visual);
     
     BBodyId body_a_id = m.addBody(0, arb::Xtrans(BVector3(0.0, 0.0, 0.0)), joint_a, body_a,"body_a");
     
@@ -872,9 +874,10 @@ main( void )
         
         double_pendulum_system_id();
 
-        BModel m = arb::rndModel( 22 );
-        kinetic_energy(m);
+        BModel m = arb::rndModel( 10 );
+        kinetic_energy(m); // expected kinetic energy1 is 1411059.98657099 J
        
+        arb::rndSeed(13);
         crba_rnea_test();
      
         return EXIT_SUCCESS;
