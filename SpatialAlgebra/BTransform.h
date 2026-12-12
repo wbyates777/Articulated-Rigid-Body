@@ -138,7 +138,7 @@ public:
     }
     
     
-    /// Transform composition or multiplication so that BMatrix6(X * Y) == BMatric6(X) * BMatric6(Y).
+    /// Transform composition or multiplication so that BMatrix6(X * Y) == BMatrix6(X) * BMatrix6(Y).
     BTransform
     operator*( const BTransform &rhs ) const
     {
@@ -245,7 +245,6 @@ public:
         const BVector3 &h0 = rbi.h();
         const BVector3 h   = (h0 - (m * m_r));
         const BMatrix3 I  = rbi.I() + makeAux(h0, -m);
-        //const BMatrix3 I  = rbi.I() + arb::cross_mult(m_r, arb::cross(h0)) + arb::cross_mult(h, arb::cross(m_r));
         const BMatrix3 Ip   = m_E * I * arb::transpose(m_E);
         return BRBInertia( m, m_E * h, Ip );
     }
@@ -260,7 +259,6 @@ public:
         const BScalar  m   = rbi.mass();
         const BVector3 h   = ETh + (m * m_r);
         const BMatrix3 I   = ET * rbi.I() * m_E - makeAux(ETh, m);
-        //const BMatrix3 I = ET * rbi.I() * m_E - arb::cross_mult(m_r, arb::cross(ETh)) - arb::cross_mult(h, arb::cross(m_r));
         return BRBInertia(m, h, I);
     }
     
