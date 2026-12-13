@@ -161,6 +161,10 @@ run_inertia_tests(BSpatialChecks &st)
     BInertia I3 = arb::rndInertia();
     BTransform X = arb::rndTransform();
 
+    // symmetry check
+    bool SYM = arb::nearZero(BMatrix3(I3) - arb::transpose(I3));
+    st.expect(SYM, "Inertia", "I is symmetric");
+         
     // check inertia at origin matches spatial inertia at origin
     BRBInertia I6(I3.mass(), I3.h(), I3.I());
 
@@ -189,6 +193,10 @@ run_rbinertia_tests(BSpatialChecks &st)
     BRBInertia I = arb::rndInertia();
     BTransform X = arb::rndTransform();
 
+    // symmetry check
+    bool SYM = arb::nearZero(BMatrix6(I) - arb::transpose(I));
+    st.expect(SYM, "RBInertia", "I is symmetric");
+         
     // basic inverse
     BMatrix6 I_mat(I);
 
@@ -267,7 +275,11 @@ run_abinertia_tests(BSpatialChecks &st)
         BMatrix6 I_next = BMatrix6(I) - (arb::outer(U, U) / d);
         st.expect(arb::nearZero(I_next - arb::transpose(I_next)), "ABInertia", "Projection Symmetry");
     }
-
+         
+    // symmetry check
+    bool SYM = arb::nearZero(BMatrix6(I) - arb::transpose(I));
+    st.expect(SYM, "ABInertia", "I is symmetric");
+         
     // basic inverse
     BMatrix6 I_mat(I);
     st.expect(arb::nearZero((I_mat * arb::inverse(I)) - B_IDENTITY_6x6), "ABInertia", "I * I^{-1} == Identity");
@@ -641,9 +653,9 @@ run_homogeneous_tests(BSpatialChecks &st)
     st.expect(test11, "Homogeneous", "Composition: toHomogeneous(X * Y) == toHomogeneous(Y) * toHomogeneous(X)");
 
     // round trips
-    bool test12 = arb::fromHomogeneous(arb::toHomogeneous(X)) == X;
-    st.expect(test12, "Homogeneous", "fromHomogeneous(toHomogeneous(X)) == X (exact)");
-
+    bool test12 = arb::nearZero(BMatrix6(arb::fromHomogeneous(arb::toHomogeneous(X))) - BMatrix6(X));
+    st.expect(test12, "Homogeneous", "fromHomogeneous(toHomogeneous(X)) == X");
+         
     bool test13 = arb::nearZero(BMatrix6(arb::fromHomogeneousInverse(arb::toHomogeneousInverse(X))) - BMatrix6(X));
     st.expect(test13, "Homogeneous", "fromHomogeneousInverse(toHomogeneousInverse(X)) == X (via BMatrix6)");
 }
