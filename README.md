@@ -9,7 +9,7 @@
 # <img width="80" height="80" alt="icon" src="https://github.com/user-attachments/assets/7e7f598c-a0b1-47de-a18c-6572527ed229" />  Articulated Rigid Body (ARB) 
 
 
-**Compact C++ articulated rigid body dynamics library for GLM implementing:**
+**Compact C++ articulated rigid body dynamics library implementing:**
 
 * Articulated-body algorithm (ABA) - $O(N_B)$ forward dynamics for kinematic trees.
 * Composite Rigid-Body Algorithm (CRBA) - $O(N_B^2)$ joint-space inertia matrix $M(q)$ for kinematic trees.
@@ -130,11 +130,11 @@ The header-only autodiff library is required for automatic differentiability, an
  
  The spatial algebra implementation (though not the algorithms) is also header-only, and depends solely on STL and the 3D GLM types: 
  ```
- glm::vec3, glm::mat3, glm::quat,
+     glm::vec3, glm::mat3, glm::quat,
  ``` 
  and the GLM functions:
  ```
- glm::cross(u,v), glm::dot(u,v), glm::outerProduct(u,v), glm::transpose(m), glm::inverse(m), glm::mat3_cast(q).
+     glm::cross(u,v), glm::dot(u,v), glm::outerProduct(u,v), glm::transpose(m), glm::inverse(m), glm::mat3_cast(q).
  ```
 
  Given the small number of 3D functions and types employed, it is straightforward to convert back to Eigen3 (although see 
@@ -217,7 +217,7 @@ ARB has been tested against standard industrial robot models including:
   
 </details>
 
-The file BSpatialChecks.cpp includes **123** consistency checks, tested on random examples, that verify basic analytical relationships and identities. These checks cover spatial transforms, cross products and inertia operations, ensuring algebraic self-consistency.
+The file BSpatialChecks.cpp includes **141** consistency checks, tested on random examples, that verify basic analytical relationships and identities. These checks cover spatial transforms, cross products and inertia operations, ensuring algebraic self-consistency.
  For example, in Lie group theory, for any given transform $X$ and twist $u$, the _Adjoint Identity_
  
          exp(Adjoint(X) * u) == X * exp(u) * X^{-1}  
@@ -229,7 +229,7 @@ is a fundamental property that links adjoints, spatial transforms, inverses, and
 
          ABA(q, qdot, RNEA(q, qdot, qddot)) ==  qddot  
  
-The test example 5 in `dynamics_test` (see main.cpp) demonstrates this.
+The test example 5 in `arb_demo` (see main.cpp) demonstrates this.
 
 
  ## Performance
@@ -308,7 +308,7 @@ The  table below shows a comparison of the execution times in milliseconds betwe
 The results show that ARB consistently outperforms RBDL for ABA across all tested degrees of freedom (DoF). This improvement in performance is attributable to the articulated inertia class BABInertia (which RBDL currently lacks). However 
 for CRBA and RNEA, ARB  is generally slower. 
 Despite ARB's lightweight footprint, when intrinsics (SIMD) is enabled, it achieves results approaching those  of a heavily vectorized (Eigen3) and highly optimised industry standard - RBDL. 
-Having established these benchmark timings future development cycles will focus on closing the remaining  performance gap (see for example Featherstone, Appendix A5).
+Having established these benchmark timings future development cycles will focus on closing the remaining  performance gap. Specifically, profiling shows that the main critical paths all flow through blocks of linear algebra (glm) code. Suggestions for further algebraic optimisations can be found in Featherstone, Appendix A5.
 
 
  ## Build Instructions
@@ -316,9 +316,9 @@ Having established these benchmark timings future development cycles will focus 
 
 On a platform that supports CMake you can use the CMakeLists.txt file included in this project. Simply cd to the directory where you have saved this project and enter:
 
-  ```mkdir build ; cd build ; cmake .. ; make -j6 ```
+  ``` mkdir build ; cd build ; cmake .. ; make -j6 ```
  
-CMake will take care of installing the GLM and autodiff libraries, and building the executable 'dynamics_test'. 
+CMake will take care of installing the GLM and autodiff libraries, and building the executable 'arb_demo'. 
 If you are not using CMake these libraries can be downloaded directly from github (see links below).
 
 The minimum compiler requirement is now C++23. This is due to the improved constexpr handling in C++23 which improve performance. If you do not use GLM_FORCE_INTRINSICS you can use C++20.
@@ -329,7 +329,7 @@ If you remove (some) constexpr definitions, then the code will compile with GLM_
 You can easily include Articulated Rigid Body (ARB) in your own CMake project without manual installation by using CMake's built-in FetchContent module.
 Add the following snippet to your CMakeLists.txt:
 
-```
+```cmake
 include(FetchContent)
 
 FetchContent_Declare(
@@ -356,7 +356,7 @@ or, if you have doxygen installed on your platform, in the directory where you h
 
    ```doxygen Doxyfile```
 
-to generate the HTML documentaion locally in ./Docs.
+to generate the HTML documentation locally in ./Docs.
 
 
  ## Libraries
