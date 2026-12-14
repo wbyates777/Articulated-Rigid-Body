@@ -71,5 +71,5 @@ add_subdirectory(Solver)
 add_subdirectory(Checks)
 
 # --- Main Executable ---
-add_executable(dynamics_test CBody.cpp main.cpp)
-target_link_libraries(dynamics_test PRIVATE URDF Model Collisions Solver Checks)
+add_executable(arb_demo CBody.cpp main.cpp)
+target_link_libraries(arb_demo PRIVATE URDF Model Collisions Solver Checks)
