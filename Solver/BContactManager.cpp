@@ -18,7 +18,7 @@
  Their velocities before the impact are v1 and v2, and their velocities afterwards
  are v1 + ∆v1 and v2 + ∆v2. 
  The force of a collision, that is the impulse, is transmitted from Body1 to Body2, and can be
- expressed in the form $nλ$  where $n$ is the (spatial) contact normal from body2 to body1, 
+ expressed in the form $nλ$  where $n$ is the (spatial) contact normal from body1 to body2, 
  and λ a scalar impulse magnitude.
  
  For the special case where all the collider objects under consideration are perfect spheres you can replace:  
