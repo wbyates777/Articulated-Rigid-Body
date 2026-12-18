@@ -43,7 +43,7 @@ void
 BManifold::refresh( BScalar max_dist, BScalar max_tan_dist2 ) 
 // drop points if bodies separated beyond tolerance (max_dist or max_tan_dist)
 // c.depth > 0 implies penetration
-// c.normal is from body2 to body1
+// c.normal is from body1 to body2
 {
     for (int i = 0; i < m_points.size(); ) 
     {
