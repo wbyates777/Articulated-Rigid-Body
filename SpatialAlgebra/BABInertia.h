@@ -30,11 +30,11 @@
  
          m is mass,
          com is centre of mass,
-         h = m * com is linear momentum.
+         h = m * com is the magnitude and direction of linear momentum.
 
  ABInertia is only used (at the moment) inside BDynamics::forward() for holding
- interim 'articulated inertias' that are linked together in a kinematic chain/tree of bodies.
- In order to represent the (spatial) inertia of a single body use BRBInertia
+ interim 'articulated inertias' in a kinematic chain/tree of bodies.
+ In order to represent the (spatial) inertia of a single body use BRBInertia.
 
  @see https://github.com/jrl-umi3218/SpaceVecAlg/blob/master/src/SpaceVecAlg/ABInertia.h
  @see https://drake.mit.edu/doxygen_cxx/classdrake_1_1multibody_1_1_articulated_body_inertia.html
