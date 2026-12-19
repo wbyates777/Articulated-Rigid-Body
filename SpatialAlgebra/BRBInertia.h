@@ -15,12 +15,12 @@
  @brief A compact representation of spatial rigid body inertia (see Featherstone, RBDA, Section 2.13, page 32).
  
  A compact represention of the distribution of mass in a rigid body
- Consists of three moments of mass:
+ consisting of three moments of mass:
  - the zeroth moment - total mass m,
  - the first moment  - h = com * mass (where com is centre of mass), and
  - the second moment - 3D rotational inertia I_o at body coordinate frame origin.
 
- $h$ is the magnitude and direction of the body’s linear momentum (see RBDA, Section 2.12, page 31).
+ where $h$ is the magnitude and direction of the body’s linear momentum (see RBDA, Section 2.12, page 31).
  
  3D Rotational inertia can be specified at the centre of mass (com), denoted I_com, or
  at the origin of a coordinate frame, denoted I_o. If com is B_ZERO_3 then com and the frame origin coincide and
