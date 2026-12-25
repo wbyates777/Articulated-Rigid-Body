@@ -191,9 +191,8 @@ public:
     {
         const BMatrix3 m_ang = v.top();
         const BMatrix3 m_lin = v.bot();
-        const BMatrix3 hx    = arb::cross(m_h);
-        const BMatrix3 ang   = (m_I * m_ang) + (hx * m_lin);
-        const BMatrix3 lin   = (m_mass * m_lin) - (hx * m_ang);
+        const BMatrix3 ang   = (m_I * m_ang) + arb::cross_mult(m_h, m_lin);
+        const BMatrix3 lin   = (m_mass * m_lin) - arb::cross_mult(m_h, m_ang);
         return BMatrix63(ang, lin);
     }
     
