@@ -12,7 +12,7 @@
  
  ---
  
- @brief Converts compact BTransforms $X(E,r)$ into 6x6 spatial transformation matrices.
+ @brief Convert a compact BTransform $X(E,r)$ into a 6x6 spatial transformation matrix BMatrix6.
 
  The function arb::toForce() presented here has been tested against and matches the Eigen3 RBDL function:
  
@@ -34,9 +34,9 @@
      }
  @endcode
  
- The remaining  are constructed from this basic definition.
+ The remaining matrices are constructed from this basic definition.
  
- The matrices are:
+ They are:
 
          toMotion : A -> B         where    X =     |     E        0 |
                                                     |  -E * rx     E |
