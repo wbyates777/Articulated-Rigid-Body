@@ -8,6 +8,7 @@
 
 # <img width="80" height="80" alt="icon" src="https://github.com/user-attachments/assets/7e7f598c-a0b1-47de-a18c-6572527ed229" />  Articulated Rigid Body (ARB) 
 
+## Rigid body dynamics for GLM
 
 **Compact C++ articulated rigid body dynamics library implementing:**
 
