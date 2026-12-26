@@ -20,7 +20,7 @@
  (mapping base vectors to body vectors, so E^T maps body to base) and
  translation r (position of the body-frame origin in base coordinates).
 
- Homogeneous forms (matching BHomogeneous.h):
+ Homogeneous forms (see BHomogeneous):
         body -> base : [[E^T,    r], [0, 1]]  =>  p_base = E^T * p_body + r
         base -> body : [[E,  -E * r], [0, 1]]  =>  p_body = E * (p_base - r)
  
@@ -32,12 +32,11 @@
  X^* = X^{-T} (see Featherstone, RBDA, Section 2.6, eq. 2.13, p. 18).
  
 
- 
  This class employs a compact representation of spatial transformations.
  Instead of using a full 6x6 matrix, the class only stores a 3x3  rotation matrix $E$
  and a 3D translation vector $r$ to represent a spatial transformation.
- It also provides some efficient matrix operations such as composition
- and transformation of spatial vectors.
+ It also provides some efficient matrix operations such as multiplication (composition)
+ and the transformation of spatial vectors, matrices, and inertias.
  
  The spatial methods of BTransform have been tested against and match numerically the Eigen3 RBDL function:
  
@@ -60,13 +59,12 @@
  @endcode
 
 
- 
  A spatial transform $X$ as a block 6x6 matrix in this implementation has the form:
 
          |     E      0  |
          | -E * rx    E  |
 
- where rx = arb::cross(r) (see BTransform::operator BMatrix6()).
+ where rx = arb::cross(r) (see BTransform::operator BMatrix6() and arb::toMotion()).
  
  The remaining transforms have analytic block definitions (which differ from
  the usual matrix definitions) for inverse and transpose:
@@ -84,7 +82,7 @@
          X^*  =     | E  -E * rx |
                     | 0      E   |
          
- where  X^* = X^{-T} (see RBDA, page 22).
+ where  X^* = X^{-T} (see RBDA, page 22 and BAdjoint).
  
  When transforming a spatial inertia $I$ by a spatial transform $X$ (see RBDA, eqn 2.66, page 34)
  
@@ -244,7 +242,7 @@ public:
         const BScalar  m   = rbi.mass();
         const BVector3 &h0 = rbi.h();
         const BVector3 h   = (h0 - (m * m_r));
-        const BMatrix3 I  = rbi.I() + makeAux(h0, -m);
+        const BMatrix3 I  = rbi.I() + make_aux(h0, -m);
         const BMatrix3 Ip   = m_E * I * arb::transpose(m_E);
         return BRBInertia( m, m_E * h, Ip );
     }
@@ -258,7 +256,7 @@ public:
         const BVector3 ETh = ET * h0;
         const BScalar  m   = rbi.mass();
         const BVector3 h   = ETh + (m * m_r);
-        const BMatrix3 I   = ET * rbi.I() * m_E - makeAux(ETh, m);
+        const BMatrix3 I   = ET * rbi.I() * m_E - make_aux(ETh, m);
         return BRBInertia(m, h, I);
     }
     
@@ -272,7 +270,7 @@ public:
         const BMatrix3 Hrx = H - arb::cross_mult(m_r, M);
         const BMatrix3 I  = abi.I() - arb::cross_mult(m_r, arb::transpose(H)) + Hrx * arb::cross(m_r);
         const BMatrix3 ET  = arb::transpose(m_E);
-        const BMatrix3 Mp   = m_E * M * ET; // Note M and I are symmetric.
+        const BMatrix3 Mp   = m_E * M * ET; 
         const BMatrix3 Ip   = m_E * I * ET;
         const BMatrix3 Hp   = m_E * Hrx * ET;
         return BABInertia(Mp, Hp, Ip);
@@ -309,8 +307,8 @@ public:
 private:
     
     inline constexpr BMatrix3
-    makeAux(const BVector3 &a, BScalar k) const
-    // const BMatrix3 aux1 = rx * hx + hx * rx - m * rx * rx;
+    make_aux(const BVector3 &a, BScalar k) const
+    // const BMatrix3 aux = rx * hx + hx * rx - m * rx * rx;
     {
         const BVector3 b = (a + B_HALF * k * m_r);
         const BScalar xy = b[0] * m_r.y + m_r.x * b[1];
