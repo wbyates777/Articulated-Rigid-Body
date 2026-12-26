@@ -14,8 +14,8 @@
 
  @brief Underlying stream operator templates for glm and stdlib.
  
- The types BVector6, BMatrix6, and BMatrix63 have there own stream operators.
- The URDFTypes.h also contains implementations of stream operators.
+ The types BVector6, BMatrix6, BMatrix36, and BMatrix63 have their own stream operators.
+ The URDFManager also contains separate implementations of a number of these stream operators (see URDFTypes.cpp). 
 
 */
 
