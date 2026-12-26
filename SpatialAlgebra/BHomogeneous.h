@@ -12,7 +12,7 @@
  
  ---
  
- @brief Conversion functions between spatial transforms X (BTransform) and 4x4-homogeneous matrices M (BMatrix4).
+ @brief Convert a compact BTransform $X(E,r)$ into a 4x4-homogeneous matrix BMatrix4.
 
  These functions provide conversion utilities between spatial rigid-body transforms 
  BTransforms $X$ and standard 4x4 homogeneous transformation matrices BMatrix4 $M$.
