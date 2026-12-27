@@ -76,13 +76,16 @@ namespace arb {
         
         if (theta < B_SMALL_THETA)
         {
-            // second-order Taylor series: exp([w]x) ~ I + [w]x + 1/2 [w]x^2
-            return I + W + B_HALF * (W * W);
+            const BScalar theta2 = theta * theta;
+            const BScalar A = B_ONE  - theta2 * BScalar(1.0/6.0);
+            const BScalar B = B_HALF - theta2 * BScalar(1.0/24.0);
+            return I + A * W + B * (W * W);
         }
         
         const BScalar A = sin(theta) / theta;
-        const BScalar B = (1.0 - cos(theta)) / (theta * theta);
-        
+        const BScalar C = sin(B_HALF * theta) / (B_HALF * theta);
+        const BScalar B = B_HALF * C * C;    // equals (1 - cos θ) / θ²
+
         return I + A * W + B * (W * W);
     }
     
@@ -128,7 +131,7 @@ namespace arb {
     //
     // log
     //
-    
+        
 
     /// Logarithm log : SO(3) -> so(3). Returns the rotation vector with |w| in [0, pi].
     inline BVector3
@@ -139,40 +142,31 @@ namespace arb {
         const BVector3 a = arb::uncross(R - arb::transpose(R)) * B_HALF;   // sin θ * axis
         const BScalar  s = arb::length(a);                                 // sin θ
         const BScalar  c = B_HALF * (arb::trace(R) - B_ONE);               // cos θ
-        const BScalar theta = atan2(s, c);                                 // accurate everywhere
+        const BScalar theta = atan2(s, c);
         
         if (theta < B_SMALL_THETA)
-            return a * (B_ONE + theta * theta / BScalar(6));   // θ / sin θ ≈ 1 + θ²/6
+            return a * (B_ONE + theta * theta / BScalar(6));   // θ / sin θ
         
-        if (theta < BScalar(B_PI - 1E-3))
+        if (c > B_ZERO)                                    // θ < π/2
             return a * (theta / s);
         
-        // Near pi, sin(theta) is too small to give the axis reliably. Recover the
-        // axis from the symmetric part, S = cos(t) I + (1 - cos t) a a^T, take the
-        // column with the largest diagonal entry for stability, and use the
-        // antisymmetric part to choose the sign.
-        const BMatrix3 S = B_HALF * (R + arb::transpose(R));
-        const BMatrix3 N = (S - c * B_IDENTITY_3x3) * (B_ONE / (B_ONE - c)); // = a aᵀ
-       
-        BVector3 u;
-        if (N[0][0] >= N[1][1] && N[0][0] >= N[2][2])
-        {
-            u = BVector3(N[0][0], N[1][0], N[2][0]);
-        }
-        else if (N[1][1] >= N[2][2])
-        {
-            u = BVector3(N[0][1], N[1][1], N[2][1]);
-        }
+        // θ >= π/2: M = (1 - cos θ) n nᵀ, where n is the unit axis
+        const BMatrix3 M = B_HALF * (R + arb::transpose(R)) - c * BMatrix3(B_IDENTITY_3x3);
+        
+        // M is symmetric; take the column with the largest diagonal entry
+        BVector3 n;
+        if (M[0][0] >= M[1][1] && M[0][0] >= M[2][2])
+            n = BVector3(M[0][0], M[1][0], M[2][0]);
+        else if (M[1][1] >= M[2][2])
+            n = BVector3(M[0][1], M[1][1], M[2][1]);
         else
-        {
-            u = BVector3(N[0][2], N[1][2], N[2][2]);
-        }
+            n = BVector3(M[0][2], M[1][2], M[2][2]);
         
-        u = arb::normalize(u);
-        if (arb::dot(u, a) < 0)
-            u = -u;    // use the antisymmetric part to fix the sign
+        n = arb::normalize(n);
+        if (arb::dot(n, a) < B_ZERO)
+            n = -n;
         
-        return u * theta;
+        return n * theta;
     }
 
     /// Inverse of leftJacobian(w), using the closed form with cot(theta/2).
