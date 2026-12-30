@@ -33,7 +33,7 @@ Dependencies: STL, GLM, libccd, TinyXML2, autodiff (openGJK optional).
 
 **Simulating a simple real-world robot - the UR5:**
 
-https://youtu.be/mSGq3sTns7I
+https://youtu.be/73slSraKDiw
 
 **Rigid body simulation - stable stacking and resting contacts:**
 
