@@ -311,6 +311,11 @@ namespace arb
         return BMatrix6(topLeft, topRight, botLeft, botRight);
     }
 
+    inline bool
+    isnan(const BABInertia &I)
+    {
+        return (isnan(I.M()) || isnan(I.H()) || isnan(I.I()));
+    }
 
 }
 
