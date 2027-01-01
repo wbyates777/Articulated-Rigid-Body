@@ -207,8 +207,8 @@ run_rbinertia_tests(BSpatialChecks &st)
     st.expect(S, "RBInertia", "I^{-1} * I == Identity");
 
     // world inverse
-    BMatrix6 I_w  = arb::transpose(X) * I * X; // inertia in word coords
-    BMatrix6 invI_w = arb::inverse(X) * arb::inverse(I) * arb::toForce(X); // inverse inertia in word coords
+    BMatrix6 I_w  = arb::transpose(X) * I * X; // inertia in world coords
+    BMatrix6 invI_w = arb::inverse(X) * arb::inverse(I) * arb::toForce(X); // inverse inertia in world coords
 
     bool T = arb::nearZero((I_w * invI_w) - B_IDENTITY_6x6);
     st.expect(T, "RBInertia", "I_w * I_w^{-1} == Identity");
@@ -286,8 +286,8 @@ run_abinertia_tests(BSpatialChecks &st)
     st.expect(arb::nearZero((arb::inverse(I) * I_mat) - B_IDENTITY_6x6), "ABInertia", "I^{-1} * I == Identity");
 
     // world inverse
-    BMatrix6 I_w  = arb::transpose(X) * I * X; // inertia in word coords
-    BMatrix6 invI_w = arb::inverse(X) * arb::inverse(I) * arb::toForce(X); // inverse inertia in word coords
+    BMatrix6 I_w  = arb::transpose(X) * I * X; // inertia in world coords
+    BMatrix6 invI_w = arb::inverse(X) * arb::inverse(I) * arb::toForce(X); // inverse inertia in world coords
     st.expect(arb::nearZero((I_w * invI_w) - B_IDENTITY_6x6), "ABInertia", "I_w * I_w^{-1} == Identity");
 
     BVector6 v1 = arb::rndVec6();
