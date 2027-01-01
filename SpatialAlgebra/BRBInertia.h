@@ -249,6 +249,11 @@ namespace arb
                         arb::cross(com) * invI,  invM + arb::cross(com) * invI * arb::cross(-com) );
     }
 
+    inline bool
+    isnan(const BRBInertia &I)
+    {
+        return (isnan(I.mass()) || isnan(I.h()) || isnan(I.I()));
+    }
 }
 
 
