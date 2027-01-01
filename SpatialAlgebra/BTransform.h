@@ -349,6 +349,12 @@ namespace arb
         return BTransform(ET, -X.E() * X.r());
     }
 
+    inline bool
+    isnan(const BTransform &X) 
+    { 
+        return (isnan(X.E()) || isnan(X.r())); 
+    }
+
     //
     // rotations, see RBDA, Section 2.8, table, 2.2, page 23
     //
@@ -370,7 +376,7 @@ namespace arb
     Xrotz( BScalar theta ) { return BTransform(rotz(theta)); }
 
     inline constexpr BTransform
-    Xtrans( const BVector3 &r ) { return BTransform( B_IDENTITY_3x3, r ); }
+    Xtrans( const BVector3 &r ) { return BTransform(B_IDENTITY_3x3, r); }
     
 }
 
