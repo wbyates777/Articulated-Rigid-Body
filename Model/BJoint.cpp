@@ -476,11 +476,13 @@ BJoint::jcalc( const std::vector<BScalar> &q, const std::vector<BScalar> &qdot )
         const BScalar s = sin(q[m_qidx]);
         const BScalar c = cos(q[m_qidx]);
         
-        const BMatrix3 &E = m_X_T.E();
+        // glm is column-major, so the columns of E_T^T are the rows of E_T
+        const BMatrix3 ET = arb::transpose(m_X_T.E());
         
-        m_X_lambda.E( BMatrix3( E[0],
-                                c * E[1] + -s * E[2],
-                                s * E[1] +  c * E[2] ));
+        // E_lambda = rotx(q) * E_T
+        m_X_lambda.E( arb::transpose(BMatrix3( ET[0],
+                                               c * ET[1] + s * ET[2],
+                                              -s * ET[1] + c * ET[2] )) );
         
         m_X_lambda.r( m_X_T.r() );
         
@@ -491,11 +493,12 @@ BJoint::jcalc( const std::vector<BScalar> &q, const std::vector<BScalar> &qdot )
         const BScalar s = sin(q[m_qidx]);
         const BScalar c = cos(q[m_qidx]);
         
-        const BMatrix3 &E = m_X_T.E();
+        const BMatrix3 ET = arb::transpose(m_X_T.E());
         
-        m_X_lambda.E( BMatrix3( c * E[0] + s * E[2],
-                                E[1],
-                               -s * E[0] + c * E[2] ));
+        // E_lambda = roty(q) * E_T
+        m_X_lambda.E( arb::transpose(BMatrix3( c * ET[0] - s * ET[2],
+                                               ET[1],
+                                               s * ET[0] + c * ET[2] )) );
         
         m_X_lambda.r( m_X_T.r() );
         
@@ -506,11 +509,12 @@ BJoint::jcalc( const std::vector<BScalar> &q, const std::vector<BScalar> &qdot )
         const BScalar s = sin(q[m_qidx]);
         const BScalar c = cos(q[m_qidx]);
         
-        const BMatrix3 &E = m_X_T.E();
+        const BMatrix3 ET = arb::transpose(m_X_T.E());
         
-        m_X_lambda.E( BMatrix3( c * E[0] + -s * E[1],
-                                s * E[0] +  c * E[1],
-                                E[2] ));
+        // E_lambda = rotz(q) * E_T 
+        m_X_lambda.E( arb::transpose(BMatrix3( c * ET[0] + s * ET[1],
+                                              -s * ET[0] + c * ET[1],
+                                               ET[2] )) );
 
         m_X_lambda.r( m_X_T.r() );
         m_v_J[2] = qdot[m_qidx];
